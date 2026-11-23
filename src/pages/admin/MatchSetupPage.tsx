@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowLeft, ArrowUp, Lock, Plus, Shield, Trash2, Crown } from 'lucide-react'
-import { Avatar, Badge, Button, Card, Checkbox, ErrorState, Field, Input, Select, Spinner } from '../../components/ui'
+import { Avatar, Badge, Button, Card, Checkbox, ErrorState, Input, Spinner } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
 import type { MatchState, MatchSummary, Squad, SquadStaff } from '../../lib/types'
 import { keys, useMatch, usePlayers } from '../../hooks/queries'
@@ -140,51 +140,21 @@ function TeamPanel({ matchId, team, otherTeamName, rows, setRows, staff, setStaf
   )
 }
 
-function Toss({ match, state, onChanged }: { match: MatchSummary; state: MatchState; onChanged: (s: MatchState) => void }) {
-  const [winner, setWinner] = useState('')
-  const [decision, setDecision] = useState<'Bat' | 'Bowl'>('Bat')
-  const [busy, setBusy] = useState<'toss' | 'start' | null>(null)
-  const [error, setError] = useState<string | null>(null)
+/** The toss and the start now happen in the scorer console (the overlay plays the coin toss), so setup ends with a link there. */
+function NextUp({ match, state }: { match: MatchSummary; state: MatchState }) {
   const a = state.actions
-
-  async function run(kind: 'toss' | 'start') {
-    setBusy(kind); setError(null)
-    try {
-      const next = kind === 'toss'
-        ? await api.post<MatchState>(`/api/matches/${match.id}/toss`, { tossWinnerTeamId: winner, tossDecision: decision })
-        : await api.post<MatchState>(`/api/matches/${match.id}/start`)
-      onChanged(next)
-      toast.success(kind === 'toss' ? 'Toss recorded.' : 'Match started. Good luck!')
-    } catch (e) { setError(errorMessage(e)) } finally { setBusy(null) }
-  }
-
   const started = !['Scheduled', 'TossCompleted'].includes(state.status)
   return (
-    <Card className="p-5">
+    <Card className="p-5" data-testid="setup-next">
       <h2 className="mb-1 text-lg font-bold text-slate-900">Toss & start</h2>
-      {state.tossText && <p className="mb-3 text-sm font-semibold text-emerald-700">{state.tossText}</p>}
-      {!state.tossText && !a.canRecordToss && <p className="mb-3 text-sm text-slate-500">Save a playing XI (at least 2 players) for both teams to unlock the toss.</p>}
-      {a.canRecordToss && (
-        <div className="mb-3 grid gap-4 sm:grid-cols-2">
-          <Field label="Toss won by">
-            {(id) => (
-              <Select id={id} value={winner} onChange={(e) => setWinner(e.target.value)}>
-                <option value="">Choose…</option>
-                <option value={match.homeTeamId}>{match.homeTeamName}</option>
-                <option value={match.awayTeamId}>{match.awayTeamName}</option>
-              </Select>
-            )}
-          </Field>
-          <Field label="Chose to">
-            {(id) => <Select id={id} value={decision} onChange={(e) => setDecision(e.target.value as 'Bat' | 'Bowl')}><option value="Bat">Bat</option><option value="Bowl">Bowl</option></Select>}
-          </Field>
-          <div><Button loading={busy === 'toss'} disabled={!winner} onClick={() => void run('toss')}>Record toss</Button></div>
-        </div>
-      )}
-      {error && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {a.canStartMatch && <Button variant="success" size="lg" loading={busy === 'start'} onClick={() => void run('start')}>Start match</Button>}
-      {started && (
-        <Link to={`/scorer/${match.id}`} className="mt-1 inline-flex items-center rounded-xl bg-brand px-6 py-3 text-base font-bold text-white hover:bg-brand-dark">Open scorer console</Link>
+      {state.tossText && <p className="mb-2 text-sm font-semibold text-emerald-700">{state.tossText}</p>}
+      <p className="mb-3 text-sm text-slate-500">
+        {started ? 'The match is under way.'
+          : a.canRecordToss || a.canStartMatch ? 'Squads are ready. Record the toss and start the match from the scorer console; the overlay plays the coin toss.'
+            : 'Save a playing XI (at least 2 players) for both teams, then record the toss in the scorer console.'}
+      </p>
+      {(started || a.canRecordToss || a.canStartMatch) && (
+        <Link to={`/scorer/${match.id}`} className="inline-flex items-center rounded-xl bg-brand px-6 py-3 text-base font-bold text-white hover:bg-brand-dark">Open scorer console</Link>
       )}
     </Card>
   )
@@ -220,7 +190,7 @@ function SetupBody({ match, squads, initialState }: { match: MatchSummary; squad
         <TeamPanel matchId={match.id} team={{ id: match.homeTeamId, name: match.homeTeamName }} otherTeamName={match.awayTeamName} rows={home} setRows={setHome} staff={homeStaff} setStaff={setHomeStaff} otherIds={new Set(away.map((r) => r.playerId))} readOnly={locked} onSaved={onState} />
         <TeamPanel matchId={match.id} team={{ id: match.awayTeamId, name: match.awayTeamName }} otherTeamName={match.homeTeamName} rows={away} setRows={setAway} staff={awayStaff} setStaff={setAwayStaff} otherIds={new Set(home.map((r) => r.playerId))} readOnly={locked} onSaved={onState} />
       </div>
-      <div className="mt-4"><Toss match={match} state={state} onChanged={onState} /></div>
+      <div className="mt-4"><NextUp match={match} state={state} /></div>
     </>
   )
 }
@@ -236,7 +206,7 @@ export default function MatchSetupPage() {
     <>
       <Link to={`/admin/matches/${matchId}`} className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" aria-hidden />Back to match</Link>
       <h1 className="mb-1 text-2xl font-bold text-slate-900">{match.data ? `${match.data.homeTeamName} vs ${match.data.awayTeamName}` : 'Match setup'}</h1>
-      <p className="mb-6 text-sm text-slate-500">Pick the playing XI (up to {MAX_XI}), the bench and the support staff for each side, then record the toss and start the match.</p>
+      <p className="mb-6 text-sm text-slate-500">Pick the playing XI (up to {MAX_XI}), the bench and the support staff for each side. The toss is recorded in the scorer console.</p>
       {error ? <ErrorState message={errorMessage(error)} onRetry={() => { void match.refetch(); void squads.refetch(); void state.refetch() }} />
         : !match.data || !squads.data || !state.data ? <Spinner />
           : <SetupBody match={match.data} squads={squads.data} initialState={state.data} />}

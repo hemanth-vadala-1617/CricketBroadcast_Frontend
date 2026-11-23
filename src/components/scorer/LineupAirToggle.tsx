@@ -4,7 +4,8 @@ import { api, errorMessage } from '../../lib/api'
 import { cn } from '../../lib/utils'
 import { toast } from '../../store/useToast'
 import type { Lineup, MatchState } from '../../lib/types'
-import { Card, TeamBadge } from '../ui'
+import { TeamBadge } from '../ui'
+import { Panel } from './Panel'
 import { BOTH } from '../overlay/lineup'
 import { lineupCall, lineupOnAir } from './lineupAir'
 
@@ -34,8 +35,8 @@ export function LineupToggle({ state, onState }: { state: MatchState; onState: (
   }
 
   return (
-    <Card className="p-4">
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Player introduction</h3>
+    <Panel id="lineup" title="Player introduction"
+      badge={onAir ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
       <p className="mb-3 text-xs text-slate-500">Tap a team to roll out its playing XI, or both teams together. Tap again to hide.</p>
       <div className="flex flex-col gap-2">
         {rows.map((r) => {
@@ -61,6 +62,6 @@ export function LineupToggle({ state, onState }: { state: MatchState; onState: (
           )
         })}
       </div>
-    </Card>
+    </Panel>
   )
 }

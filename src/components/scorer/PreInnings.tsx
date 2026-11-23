@@ -4,8 +4,38 @@ import { Button, Card, Field, Select, TeamBadge } from '../ui'
 import type { MatchState } from '../../lib/types'
 import type { InningsStartInput } from '../../pages/scorer/useScorer'
 
-export default function PreInnings({ state, busy, matchId, onStartMatch, onStart, onComplete }: {
+/** The toss, recorded from the console: who won it and what they chose. The overlay then plays the coin toss until the match starts. */
+function TossForm({ state, busy, onRecordToss }: { state: MatchState; busy: boolean; onRecordToss: (winnerId: string, decision: 'Bat' | 'Bowl') => void }) {
+  const [winner, setWinner] = useState('')
+  const [decision, setDecision] = useState<'Bat' | 'Bowl'>('Bat')
+  const teams = [state.homeTeam, state.awayTeam]
+  const pick = (on: boolean) => `flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition ${on ? 'border-brand bg-brand/10 text-slate-900' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`
+  const winnerName = teams.find((t) => t.id === winner)?.name
+  return (
+    <div className="mt-4" data-testid="toss-form">
+      <p className="mb-2 text-sm font-semibold text-slate-700">Toss won by</p>
+      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Toss won by">
+        {teams.map((t) => (
+          <button key={t.id} type="button" role="radio" aria-checked={winner === t.id} className={pick(winner === t.id)} onClick={() => setWinner(t.id)}>
+            <TeamBadge team={t} size={36} />{t.name}
+          </button>
+        ))}
+      </div>
+      <p className="mb-2 mt-4 text-sm font-semibold text-slate-700">Chose to</p>
+      <div className="grid grid-cols-2 gap-3 sm:w-80" role="radiogroup" aria-label="Chose to">
+        {(['Bat', 'Bowl'] as const).map((d) => (
+          <button key={d} type="button" role="radio" aria-checked={decision === d} className={pick(decision === d)} onClick={() => setDecision(d)}>{d}</button>
+        ))}
+      </div>
+      {winnerName && <p className="mt-3 text-sm text-slate-600">{`${winnerName} won the toss and chose to ${decision.toLowerCase()}.`}</p>}
+      <Button className="mt-4" size="lg" loading={busy} disabled={!winner} onClick={() => onRecordToss(winner, decision)}>Record toss</Button>
+    </div>
+  )
+}
+
+export default function PreInnings({ state, busy, matchId, onRecordToss, onStartMatch, onStart, onComplete }: {
   state: MatchState; busy: boolean; matchId: string
+  onRecordToss: (winnerId: string, decision: 'Bat' | 'Bowl') => void
   onStartMatch: () => void; onStart: (i: InningsStartInput) => void; onComplete: () => void
 }) {
   const a = state.actions
@@ -20,13 +50,20 @@ export default function PreInnings({ state, busy, matchId, onStartMatch, onStart
       <Card className="p-6">
         <h2 className="text-lg font-bold text-slate-900">Match not started</h2>
         {state.status === 'Scheduled' ? (
-          <>
-            <p className="mt-1 text-sm text-slate-600">The toss has not been recorded yet. Set the playing XIs, then record the toss.</p>
-            <Link to={`/admin/matches/${matchId}/setup`} className="mt-3 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Open match setup</Link>
-          </>
+          a.canRecordToss ? (
+            <>
+              <p className="mt-1 text-sm text-slate-600">Record the toss. The overlay plays the coin toss and shows the result until you start the match.</p>
+              <TossForm state={state} busy={busy} onRecordToss={onRecordToss} />
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-slate-600">Set the playing XIs for both teams first, then record the toss here.</p>
+              <Link to={`/admin/matches/${matchId}/setup`} className="mt-3 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Set playing XIs</Link>
+            </>
+          )
         ) : (
           <>
-            <p className="mt-1 text-sm text-slate-600">{state.tossText}. Ready to go live?</p>
+            <p className="mt-1 text-sm text-slate-600">{state.tossText}. The coin toss is on the overlay. Ready to go live?</p>
             <Button className="mt-3" size="lg" loading={busy} disabled={!a.canStartMatch} onClick={onStartMatch}>Start match</Button>
           </>
         )}

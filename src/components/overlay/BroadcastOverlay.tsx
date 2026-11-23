@@ -5,7 +5,7 @@ import type { MatchState } from '../../lib/types'
 import { BannerBar } from './BannerBar'
 import { BreakCard } from './BreakCard'
 import { DeadBallFlash, useDeadBall } from './DeadBallFlash'
-import { BatterCard, CARD_W } from './BatterCard'
+import { BatterCard, CARD_GAP, CARD_W } from './BatterCard'
 import { BowlerCard } from './BowlerCard'
 import { BOX_AFTER_BURST_MS, EventBurst } from './EventBurst'
 import { FullScorecardPanel } from './FullScorecardPanel'
@@ -13,17 +13,32 @@ import { InfoCard } from './InfoCard'
 import { LineupPanel } from './LineupPanel'
 import { MilestoneCard, useMilestones } from './MilestoneCard'
 import { NewBatterCard, useNewBatter } from './NewBatterCard'
+import { OutBatterCard, useOutBatter } from './OutBatterCard'
+import { PhotoPopup } from './PhotoPopup'
 import { SixMeterCard, useSixMeter } from './SixMeterCard'
 import { selectedLineups } from './lineup'
 import { Presence } from './OverlayBits'
 import { RainEffect } from './RainEffect'
 import { Scorebug } from './Scorebug'
-import { TimelineBar } from './TimelineBar'
+import { TIMELINE_H, TIMELINE_TOP, TimelineBar } from './TimelineBar'
+import { LastWicketCard } from './LastWicketCard'
+import { LiveRow } from './LiveRow'
+import { ChannelWatermark } from './ChannelWatermark'
+import { TossCard } from './TossCard'
+import { SessionSummaryCard, showSessionSummary } from './SessionSummaryCard'
+import { FOOTER_H, StatsFooter } from './StatsFooter'
 import { WinProbabilityStrip } from './WinProbabilityStrip'
 import { CANVAS_H, CANVAS_W, useFitScale } from './useFitScale'
 
 function summaryLines(state: MatchState): string[] {
   return state.scorecard.map((c) => `${c.battingTeam.name} ${c.runs}-${c.wickets} (${c.overs})`)
+}
+
+/** "2nd ODI, India tour of Australia · IND lead 1-0" for a series match, else null. */
+export function seriesLine(state: MatchState): string | null {
+  const s = state.series
+  if (!s) return null
+  return `${[s.matchLabel, s.name].filter(Boolean).join(', ')} · ${s.scoreText}`
 }
 
 /** At the innings break of a limited-overs match: what the side batting next has to chase. */
@@ -34,6 +49,9 @@ export function chaseTargetLine(state: MatchState): string | null {
   const overs = state.oversPerInnings > 0 ? ` in ${state.oversPerInnings} overs` : ''
   return `${chasing.name} need ${first.runs + 1} runs to win${overs}`
 }
+
+/** Where the side cards start: just under the Twin Shields top bar, info strip and over timeline. */
+export const SIDE_TOP = TIMELINE_TOP + TIMELINE_H + 24
 
 /** Fixed 1920x1080 broadcast canvas, scaled to fit. Transparent unless showBackground (previews). */
 export function BroadcastOverlay({ state, showBackground = false }: { state: MatchState; showBackground?: boolean }) {
@@ -48,6 +66,7 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
   const [soundLocked, setSoundLocked] = useState(false)
   useEffect(() => watchAudioLock(setSoundLocked), [])
   const { shown: newBatter, held } = useNewBatter(state, inPlay)
+  const outBatter = useOutBatter(state, inPlay)
   const milestone = useMilestones(state, inPlay)
   const sixMeter = useSixMeter(state, inPlay)
   const deadBall = useDeadBall(state, inPlay)
@@ -67,9 +86,9 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
           ['--c-primary' as string]: theme.primaryColor, ['--c-secondary' as string]: theme.secondaryColor, ['--c-accent' as string]: theme.accentColor,
         }}
       >
-        {/* Scorebug (+ win probability tucked into strip 2) */}
+        {/* Twin Shields: team panels + last ball across the top, the info strip under them (win probability moves to the footer) */}
         <Presence show={showScorebug} enter="down">
-          <Scorebug state={state} winProb={showWin ? <WinProbabilityStrip state={state} /> : undefined} boxDelayMs={inPlay ? BOX_AFTER_BURST_MS : 0} />
+          <Scorebug state={state} boxDelayMs={inPlay ? BOX_AFTER_BURST_MS : 0} />
         </Presence>
         {!showScorebug && (
           <Presence show={showWin} enter="down">
@@ -82,7 +101,7 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         {/* Bottom cards */}
         <Presence show={inPlay && graphics.BatterCards.isVisible && !!innings && (!!innings.striker || !!innings.nonStriker)} enter="up">
           {innings && (
-            <div style={{ position: 'absolute', left: 40, bottom: 112, display: 'flex', gap: 20 }}>
+            <div style={{ position: 'absolute', left: 40, bottom: FOOTER_H + 16, display: 'flex', gap: CARD_GAP }}>
               {(held?.slot === 'striker' || innings.striker) && <BatterCard batter={held?.slot === 'striker' ? held.batter : innings.striker!} team={innings.battingTeam} theme={theme} out={held?.slot === 'striker' ? held.label : undefined} detail={held?.slot === 'striker' ? held.detail : undefined} />}
               {(held?.slot === 'nonStriker' || innings.nonStriker) && <BatterCard batter={held?.slot === 'nonStriker' ? held.batter : innings.nonStriker!} team={innings.battingTeam} theme={theme} out={held?.slot === 'nonStriker' ? held.label : undefined} detail={held?.slot === 'nonStriker' ? held.detail : undefined} />}
             </div>
@@ -90,34 +109,38 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         </Presence>
         <Presence show={inPlay && graphics.BowlerCard.isVisible && !!innings?.bowler} enter="up">
           {innings?.bowler && (
-            <div style={{ position: 'absolute', left: 40 + 2 * (CARD_W + 20), bottom: 112 }}>
+            <div style={{ position: 'absolute', left: 40 + 2 * (CARD_W + CARD_GAP), bottom: FOOTER_H + 16 }}>
               <BowlerCard bowler={innings.bowler} team={innings.bowlingTeam} theme={theme} />
             </div>
           )}
         </Presence>
 
-        <Presence show={inPlay && graphics.Timeline.isVisible} enter="up"><TimelineBar state={state} /></Presence>
+        <Presence show={inPlay && graphics.Timeline.isVisible} enter="down"><TimelineBar state={state} /></Presence>
 
-        {/* Channel watermark: a logo sits bottom right; a text tag (LIVE) sits top right, just above the scorebug, as on TV */}
-        {(theme.watermarkUrl || theme.logoUrl) && (
-          <div style={{ position: 'absolute', right: 40, bottom: 112, maxWidth: 150, textAlign: 'center' }}>
-            <img src={assetUrl(theme.watermarkUrl ?? theme.logoUrl)} alt="" style={{ maxWidth: 140, maxHeight: 90, objectFit: 'contain', opacity: 0.9 }} />
-          </div>
-        )}
-        {!theme.watermarkUrl && !theme.logoUrl && theme.watermarkText && (
-          <span data-testid="watermark-tag" className="font-display" style={{ position: 'absolute', right: 40, top: 0, height: 26, display: 'flex', alignItems: 'center', fontSize: 20, fontWeight: 700, letterSpacing: 3, color: '#fff', background: '#dc2626', padding: '0 14px', borderRadius: '0 0 6px 6px' }}>{theme.watermarkText}</span>
-        )}
+        {/* stats footer along the bottom, and the last wicket (photo) on the right while no milestone / OUT / six card needs that spot */}
+        <Presence show={showScorebug && inPlay} enter="up"><StatsFooter state={state} /></Presence>
+        <Presence show={showScorebug && inPlay && !outBatter && !milestone && !sixMeter} enter="pop"><LastWicketCard state={state} top={SIDE_TOP} /></Presence>
+
+        {/* Right end of the timeline row: win probability, LIVE, the channel's round logo; and SUBSCRIBE + the channel name bottom right.
+            No z-index: everything rendered after this (break cards, scorecard, line-ups, photo) covers them. */}
+        <LiveRow state={state} showWin={showWin && showScorebug} />
+        <ChannelWatermark state={state} />
 
         {/* States without live play */}
-        {!innings && !finished && (
-          <InfoCard title="Match starts soon" accent={theme.accentColor} lines={[`${state.homeTeam.name} vs ${state.awayTeam.name}`, state.tossText ?? '', state.venueName]} />
+        {/* toss recorded, match not started yet: the coin toss and its result */}
+        {status === 'TossCompleted' && state.tossText && <TossCard state={state} />}
+        {!innings && !finished && !(status === 'TossCompleted' && state.tossText) && (
+          <InfoCard title="Match starts soon" accent={theme.accentColor} lines={[`${state.homeTeam.name} vs ${state.awayTeam.name}`, seriesLine(state) ?? '', state.tossText ?? '', state.venueName]} />
         )}
         {status === 'InningsBreak' && <InfoCard title="Innings break" accent={theme.accentColor} lines={[...summaryLines(state), chaseTargetLine(state) ?? '']} />}
         {status === 'RainDelay' && <RainEffect />}
         {(status === 'RainDelay' || status === 'Paused') && (state.break
           ? <BreakCard state={state} brk={state.break} />
           : <InfoCard title="Play suspended" accent="#f59e0b" lines={[status === 'RainDelay' ? 'Rain delay' : 'Play paused']} />)}
-        {finished && <InfoCard title={status === 'Abandoned' ? 'Match abandoned' : 'Full time'} accent={theme.accentColor} lines={[state.resultText ?? '', ...summaryLines(state)]} />}
+        {finished && <InfoCard title={status === 'Abandoned' ? 'Match abandoned' : 'Full time'} accent={theme.accentColor} lines={[state.resultText ?? '', ...summaryLines(state), state.series?.scoreText ?? '']} />}
+
+        {/* Test: today's sessions, switched on from the producer console */}
+        <Presence show={showSessionSummary(state)} enter="pop"><SessionSummaryCard state={state} /></Presence>
 
         <Presence show={graphics.FullScorecard.isVisible && state.scorecard.length > 0} enter="pop"><FullScorecardPanel state={state} /></Presence>
 
@@ -128,8 +151,13 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         {/* Pre-match player introduction: shows in any match state, before or during play */}
         <Presence show={selectedLineups(state).length > 0} enter="up"><LineupPanel state={state} /></Presence>
 
+        {/* Pop-up photo from the producer / scorer console (crowd shot, player, sponsor): in front of the banner and line-ups */}
+        <Presence show={graphics.Photo?.isVisible === true && typeof graphics.Photo.payload?.url === 'string'} enter="pop"><PhotoPopup state={state} /></Presence>
+
         {inPlay && newBatter && <NewBatterCard key={newBatter.playerId} batter={newBatter} state={state} />}
 
+        {/* The dismissed batter on the right, the incoming one on the left; a bowler's milestone waits until the OUT card is gone */}
+        {inPlay && outBatter && <OutBatterCard key={outBatter.id} out={outBatter} state={state} />}
         {inPlay && milestone && <MilestoneCard key={milestone.id} milestone={milestone} />}
         {inPlay && sixMeter && <SixMeterCard key={sixMeter.id} meter={sixMeter} />}
 

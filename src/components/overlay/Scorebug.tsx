@@ -1,13 +1,19 @@
 import type { ReactNode } from 'react'
 import type { MatchState } from '../../lib/types'
-import { BatIcon, TeamLogo } from './OverlayBits'
+import { TeamFlagTab } from './OverlayBits'
 import { LastBallBox } from './LastBallBox'
 
-function darken(hex: string) {
-  return `color-mix(in srgb, ${hex} 55%, #000)`
+/** Twin Shields layout: the top bar is this tall, the info strip sits under it, the over timeline under that. */
+export const BAR_H = 156
+export const STRIP_H = 54
+export const STRIP_TOP = BAR_H
+
+function darken(hex: string, amount = 55) {
+  return `color-mix(in srgb, ${hex} ${amount}%, #000)`
 }
 
-const chip = (bg: string, fg = '#fff') => ({ background: bg, color: fg, borderRadius: 8, padding: '2px 14px', fontWeight: 700, letterSpacing: 1 } as const)
+const chip = (bg: string, fg = '#fff') => ({ background: bg, color: fg, borderRadius: 6, padding: '0 14px', fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap' } as const)
+const outline = (color: string) => ({ border: `2px solid ${color}`, color, borderRadius: 6, padding: '0 14px', fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap' } as const)
 
 /** "NEED 76 RUNS FROM 28 BALLS" while a limited-overs chase is on (null otherwise, then the server's lead text is used). Says so when the target is reached. */
 export function chaseLine(state: MatchState): string | null {
@@ -21,81 +27,117 @@ export function chaseLine(state: MatchState): string | null {
   return `${inn.battingTeam.shortName} NEED ${need} ${need === 1 ? 'RUN' : 'RUNS'} FROM ${balls} ${balls === 1 ? 'BALL' : 'BALLS'}`
 }
 
-/** Top bar + the two info strips (the TV scorebug from the reference). */
-export function Scorebug({ state, winProb, boxDelayMs = 0 }: { state: MatchState; winProb?: ReactNode; boxDelayMs?: number }) {
+/** A team's latest earlier innings in this match, labelled by which of its innings it was ("1ST INNS", "298/10 · 110.2"); null if it has not batted yet. */
+export function earlierInnings(state: MatchState, teamShortName: string): { label: string; score: string; runs: string } | null {
+  const theirs = state.previousInnings.filter((p) => p.teamShortName === teamShortName)
+  const last = theirs.at(-1)
+  if (!last) return null
+  const n = theirs.length
+  const ord = n === 1 ? '1ST' : n === 2 ? '2ND' : n === 3 ? '3RD' : `${n}TH`
+  const runs = `${last.runs}/${last.wickets}${last.isDeclared ? 'd' : ''}`
+  return { label: `${ord} INNS`, score: `${runs} · ${last.overs}`, runs }
+}
+
+/** The bowling side's latest finished innings ("298/10 · 110.2"), or null when it has not batted yet. */
+export function bowlingSideScore(state: MatchState): string | null {
+  const inn = state.innings
+  if (!inn) return null
+  return earlierInnings(state, inn.bowlingTeam.shortName)?.score ?? null
+}
+
+/** The batting / bowling panel colours: the theme's, or each team's own when the theme asks for team colours. */
+export function panelColors(state: MatchState): { bat: string; bowl: string } {
+  const { theme, innings: inn } = state
+  if (!inn || !theme.useTeamColors) return { bat: theme.primaryColor, bowl: theme.secondaryColor }
+  return { bat: inn.battingTeam.primaryColor ?? theme.primaryColor, bowl: inn.bowlingTeam.primaryColor ?? theme.secondaryColor }
+}
+
+/**
+ * Twin Shields scorebug: two angled team panels across the top (batting side left with its score, bowling side right), the last
+ * ball in the middle, and an info strip under them (partnership, run rate, lead or chase, the Test clock or the limited-overs chips).
+ */
+export function Scorebug({ state, boxDelayMs = 0 }: { state: MatchState; winProb?: ReactNode; boxDelayMs?: number }) {
   const inn = state.innings
   if (!inn) return null
   const { theme } = state
   const bat = inn.battingTeam
   const bowl = inn.bowlingTeam
-  const previous = state.previousInnings
-  // The theme decides. Only when it asks for team colours does each bar wear its own team colour (the theme colour is then the fallback).
-  const batColor = theme.useTeamColors ? (bat.primaryColor ?? theme.primaryColor) : theme.primaryColor
-  const bowlColor = theme.useTeamColors ? (bowl.primaryColor ?? theme.primaryColor) : theme.primaryColor
+  // The theme decides. Only when it asks for team colours does each panel wear its own team colour (the theme colour is then the fallback).
+  const { bat: batColor, bowl: bowlColor } = panelColors(state)
+  const theirEarlier = earlierInnings(state, bowl.shortName)
+  const ourEarlier = earlierInnings(state, bat.shortName)
+  const lead = chaseLine(state) ?? inn.leadText ?? ''
 
   return (
-    <div data-testid="scorebug" style={{ position: 'absolute', left: 40, top: 28, width: 1840, color: '#fff' }}>
-      {/* ---- top bar ---- */}
-      <div style={{ display: 'flex', alignItems: 'stretch', height: 132, filter: 'drop-shadow(0 8px 14px rgba(0,0,0,.45))' }}>
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 20, padding: '0 24px 0 14px', borderRadius: '66px 0 0 0', background: `linear-gradient(90deg, ${batColor}, ${darken(batColor)})` }}>
-          <TeamLogo team={bat} size={104} />
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="font-display" style={{ fontSize: 34, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.1 }}>{bat.name}</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
-              <span className="font-display" data-testid="score" style={{ fontSize: 86, fontWeight: 700, lineHeight: 1, whiteSpace: 'nowrap' }}>{`${inn.runs}-${inn.wickets}`}</span>
-              <span className="font-display" data-testid="overs" style={{ fontSize: 44, fontWeight: 600, color: theme.accentColor, whiteSpace: 'nowrap' }}>{inn.overs}</span>
-            </div>
+    <div data-testid="scorebug" style={{ position: 'absolute', left: 0, top: 0, width: 1920, color: '#fff' }}>
+      {/* ---- top bar: batting shield | last ball | bowling shield ---- */}
+      <div style={{ position: 'relative', height: BAR_H, filter: 'drop-shadow(0 10px 18px rgba(0,0,0,.5))' }}>
+        <div data-testid="bat-panel" style={{ position: 'absolute', left: 0, top: 0, width: 790, height: BAR_H, clipPath: 'polygon(0 0, 100% 0, 93% 100%, 0 100%)', background: `linear-gradient(120deg, ${darken(batColor, 60)}, ${batColor} 62%, color-mix(in srgb, ${batColor} 60%, #ffffff) 135%)`, display: 'flex', alignItems: 'center', gap: 22, padding: '0 90px 0 0', boxSizing: 'border-box' }}>
+          <TeamFlagTab team={bat} side="left" width={200} height={BAR_H} />
+          <div style={{ position: 'relative', minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+              <span className="font-display" style={{ fontSize: 38, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{bat.name}</span>
+              {ourEarlier && (
+                <span className="font-display" data-testid="our-earlier" style={{ flexShrink: 0, fontSize: 22, fontWeight: 700, letterSpacing: 1, whiteSpace: 'nowrap', padding: '2px 10px', borderRadius: 6, background: 'rgba(0,0,0,.35)', color: '#e5e7eb' }}>{`${ourEarlier.label} ${ourEarlier.runs}`}</span>
+              )}
+            </span>
+            <span style={{ display: 'flex', alignItems: 'baseline', gap: 20 }}>
+              <span className="font-display" data-testid="score" style={{ fontSize: 96, fontWeight: 800, color: theme.accentColor, whiteSpace: 'nowrap', textShadow: '0 4px 0 rgba(0,0,0,.3)' }}>{`${inn.runs}/${inn.wickets}`}</span>
+              <span className="font-display" data-testid="overs" style={{ fontSize: 48, fontWeight: 700, whiteSpace: 'nowrap' }}>{inn.overs}</span>
+            </span>
             {inn.requiredRunRate !== null && (
-              <div className="font-display" data-testid="rrr" style={{ fontSize: 34, fontWeight: 600, lineHeight: 1, marginTop: 2 }}>{`RRR : ${inn.requiredRunRate.toFixed(2)}`}</div>
+              <span className="font-display" data-testid="rrr" style={{ fontSize: 28, fontWeight: 600, marginTop: 2 }}>{`RRR ${inn.requiredRunRate.toFixed(2)}`}</span>
             )}
           </div>
-          <BatIcon size={44} />
         </div>
 
-        <LastBallBox state={state} delayMs={boxDelayMs} />
+        <div style={{ position: 'absolute', left: 800, top: 0, width: 320, height: BAR_H, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <span className="font-display" style={{ fontSize: 18, fontWeight: 700, letterSpacing: 6, color: '#cbd5e1' }}>LAST BALL</span>
+          <LastBallBox state={state} delayMs={boxDelayMs} />
+        </div>
 
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 20, padding: '0 14px 0 24px', borderRadius: '0 66px 0 0', background: `linear-gradient(270deg, ${darken(bowlColor)}, ${bowlColor})` }}>
-          <div style={{ minWidth: 0, flex: 1, textAlign: 'right' }}>
-            <div className="font-display" style={{ fontSize: 34, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.1 }}>{bowl.name}</div>
-            <div className="font-display" style={{ fontSize: 66, fontWeight: 700, fontStyle: 'italic', color: theme.accentColor, lineHeight: 1, letterSpacing: 2 }}>BOWLING</div>
-            {previous.length > 0 && (
-              <div className="font-display" style={{ fontSize: 26, fontWeight: 500, opacity: 0.95, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {previous.map((p) => p.text).join('   ')}
-              </div>
+        <div data-testid="bowl-panel" style={{ position: 'absolute', right: 0, top: 0, width: 790, height: BAR_H, clipPath: 'polygon(7% 0, 100% 0, 100% 100%, 0 100%)', background: `linear-gradient(240deg, ${darken(bowlColor, 60)}, ${bowlColor} 62%, #cbd5e1 140%)`, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 22, padding: '0 0 0 90px', boxSizing: 'border-box' }}>
+          <div style={{ position: 'relative', minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1 }}>
+            <span className="font-display" style={{ maxWidth: '100%', fontSize: 38, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{bowl.name}</span>
+            <span className="font-display" style={{ fontSize: 30, fontWeight: 700, letterSpacing: 10, color: '#e2e8f0', marginTop: 4 }}>BOWLING</span>
+            {theirEarlier && (
+              <span style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 4 }}>
+                <span className="font-display" data-testid="their-earlier-label" style={{ fontSize: 24, fontWeight: 700, letterSpacing: 2, color: '#cbd5e1', whiteSpace: 'nowrap' }}>{theirEarlier.label}</span>
+                <span className="font-display" data-testid="their-score" style={{ fontSize: 56, fontWeight: 800, color: '#e5e7eb', whiteSpace: 'nowrap' }}>{theirEarlier.score}</span>
+              </span>
             )}
           </div>
-          <TeamLogo team={bowl} size={104} />
+          <TeamFlagTab team={bowl} side="right" width={200} height={BAR_H} />
         </div>
       </div>
 
-      {/* ---- strip 1: rates, partnership, lead / target ---- */}
-      <div className="font-display" style={{ height: 54, display: 'flex', alignItems: 'center', gap: 44, padding: '0 32px', background: theme.secondaryColor, fontSize: 36, fontWeight: 600 }}>
-        <span>{`CRR: ${inn.currentRunRate.toFixed(2)}`}</span>
-        <span>{`P'SHIP: ${inn.partnership.runs}(${inn.partnership.balls})`}</span>
-        {inn.target !== null && <span data-testid="target" style={{ ...chip(theme.accentColor, '#111'), fontSize: 34 }}>{`TARGET ${inn.target}${inn.isDls ? ' (DLS)' : ''}`}</span>}
-        <span data-testid="chase-line" style={{ marginLeft: 'auto', color: theme.accentColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{chaseLine(state) ?? inn.leadText ?? ''}</span>
-      </div>
-
-      {/* ---- strip 2: clock / limited-overs status / win probability ---- */}
-      <div className="font-display" style={{ height: 50, display: 'flex', alignItems: 'center', gap: 28, padding: '0 32px', background: `color-mix(in srgb, ${theme.secondaryColor} 55%, #e11d8f)`, fontSize: 32, fontWeight: 600, borderRadius: '0 0 18px 18px' }}>
-        {state.isTest && state.testClock ? (
-          <>
-            <span style={chip('rgba(0,0,0,.35)')}>{`Day ${state.testClock.day} : Session ${state.testClock.session}`}</span>
-            <span style={chip('rgba(0,0,0,.35)', theme.accentColor)}>{`Overs left today: ${state.testClock.oversLeftToday}`}</span>
-          </>
-        ) : (
-          <>
-            <span style={chip('rgba(0,0,0,.35)')}>{state.oversPerInnings > 0 ? `Overs ${inn.overs}/${state.oversPerInnings}` : `Overs ${inn.overs}`}</span>
-            {inn.isSuperOver && <span data-testid="super-over-chip" style={chip('#dc2626')}>SUPER OVER</span>}
-            {inn.isDls && !inn.isSuperOver && <span data-testid="dls-chip" style={chip('#0369a1')}>DLS</span>}
-            {inn.powerplay && <span style={chip('#0ea5e9')}>POWERPLAY</span>}
-            {inn.powerSurge?.active && <span data-testid="power-surge-chip" style={chip('#7c3aed')}>{`POWER SURGE${inn.powerSurge.oversLeft > 0 ? ` · ${inn.powerSurge.oversLeft} ${inn.powerSurge.oversLeft === 1 ? 'OVER' : 'OVERS'} LEFT` : ''}`}</span>}
-          </>
-        )}
-        {inn.isFollowOn && <span data-testid="follow-on-chip" style={chip('#7c2d12')}>FOLLOW-ON</span>}
-        {inn.freeHit && <span className="anim-flash" style={chip('#f97316')}>FREE HIT</span>}
-        {inn.newBallDue && <span style={chip('#facc15', '#1c1917')}>NEW BALL DUE</span>}
-        <div style={{ marginLeft: 'auto' }}>{winProb}</div>
+      {/* ---- info strip: partnership, run rate, lead / chase | clock or limited-overs chips ---- */}
+      <div className="font-display" data-testid="info-strip" style={{ height: STRIP_H, display: 'flex', alignItems: 'center', gap: 18, padding: '0 40px', background: '#0b1220', borderTop: `3px solid ${theme.accentColor}`, boxSizing: 'border-box', fontSize: 30, fontWeight: 700 }}>
+        <span style={chip('#1d4ed8')}>{`P'SHIP ${inn.partnership.runs} (${inn.partnership.balls})`}</span>
+        <span style={chip('#047857')}>{`CRR ${inn.currentRunRate.toFixed(2)}`}</span>
+        {inn.target !== null && <span data-testid="target" style={chip(theme.accentColor, '#111')}>{`TARGET ${inn.target}${inn.isDls ? ' (DLS)' : ''}`}</span>}
+        <span data-testid="chase-line" style={{ color: theme.accentColor, letterSpacing: 1, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{lead}</span>
+        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 14 }}>
+          {state.isTest && state.testClock ? (
+            <>
+              <span style={outline(theme.accentColor)}>{`DAY ${state.testClock.day} · SESSION ${state.testClock.session}`}</span>
+              <span style={outline('#cbd5e1')}>{`OVERS LEFT TODAY ${state.testClock.oversLeftToday}`}</span>
+            </>
+          ) : (
+            <>
+              {inn.isSuperOver && <span data-testid="super-over-chip" style={chip('#dc2626')}>SUPER OVER</span>}
+              {inn.isDls && !inn.isSuperOver && <span data-testid="dls-chip" style={chip('#0369a1')}>DLS</span>}
+              {inn.powerplay && <span style={chip('#0ea5e9')}>POWERPLAY</span>}
+              {inn.powerSurge?.active && <span data-testid="power-surge-chip" style={chip('#7c3aed')}>{`POWER SURGE${inn.powerSurge.oversLeft > 0 ? ` · ${inn.powerSurge.oversLeft} ${inn.powerSurge.oversLeft === 1 ? 'OVER' : 'OVERS'} LEFT` : ''}`}</span>}
+              <span style={outline('#cbd5e1')}>{state.oversPerInnings > 0 ? `OVERS ${inn.overs}/${state.oversPerInnings}` : `OVERS ${inn.overs}`}</span>
+            </>
+          )}
+          {/* series match: "2nd ODI · IND lead 1-0" */}
+          {state.series && <span data-testid="series-chip" style={outline(theme.accentColor)}>{[state.series.matchLabel, state.series.scoreText].filter(Boolean).join(' · ')}</span>}
+          {inn.isFollowOn && <span data-testid="follow-on-chip" style={chip('#7c2d12')}>FOLLOW-ON</span>}
+          {inn.freeHit && <span className="anim-flash" style={chip('#f97316')}>FREE HIT</span>}
+          {inn.newBallDue && <span style={chip('#facc15', '#1c1917')}>NEW BALL DUE</span>}
+        </span>
       </div>
     </div>
   )

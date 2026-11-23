@@ -97,7 +97,7 @@ describe('Super Over', () => {
       actions: { ...s.actions, canStartInnings: false, canStartSuperOver: true, nextBattingTeamId: s.awayTeam.id,
         battingXI: [player('p1', 'P One'), player('p2', 'P Two')], fieldingXI: [player('f1', 'F One')] },
     }
-    render(<PreInnings state={state} busy={false} matchId="m" onStartMatch={vi.fn()} onStart={onStart} onComplete={vi.fn()} />)
+    render(<PreInnings state={state} busy={false} matchId="m" onRecordToss={vi.fn()} onStartMatch={vi.fn()} onStart={onStart} onComplete={vi.fn()} />)
     expect(screen.getByRole('heading', { name: /Match tied: start a Super Over/ })).toBeInTheDocument()
     const [striker, nonStriker, bowler] = screen.getAllByRole('combobox').slice(-3)
     await userEvent.selectOptions(striker!, 'p1'); await userEvent.selectOptions(nonStriker!, 'p2'); await userEvent.selectOptions(bowler!, 'f1')

@@ -14,10 +14,10 @@ describe('BroadcastOverlay with a real server payload', () => {
   it('renders the score, overs and batting team from the server fields', () => {
     render(<BroadcastOverlay state={state} />)
     const inn = state.innings!
-    expect(screen.getByTestId('score')).toHaveTextContent(`${inn.runs}-${inn.wickets}`)
+    expect(screen.getByTestId('score')).toHaveTextContent(`${inn.runs}/${inn.wickets}`)
     expect(screen.getByTestId('overs')).toHaveTextContent(inn.overs)
     expect(screen.getAllByText(inn.battingTeam.name).length).toBeGreaterThan(0)
-    expect(screen.getByText(`CRR: ${inn.currentRunRate.toFixed(2)}`)).toBeInTheDocument()
+    expect(screen.getByText(`CRR ${inn.currentRunRate.toFixed(2)}`)).toBeInTheDocument()
   })
 
   it('shows the current batters and bowler', () => {
@@ -29,7 +29,7 @@ describe('BroadcastOverlay with a real server payload', () => {
 
   it('draws one timeline row per timeline over', () => {
     render(<BroadcastOverlay state={state} />)
-    for (const o of state.timeline) expect(screen.getByText(`Over ${o.overNumber}`)).toBeInTheDocument()
+    for (const o of state.timeline) expect(screen.getByText(o.isCompleted ? `OV ${o.overNumber}` : 'THIS OVER')).toBeInTheDocument()
   })
 
   it('uses the persisted graphics visibility', () => {

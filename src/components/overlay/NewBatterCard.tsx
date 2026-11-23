@@ -68,7 +68,7 @@ export function NewBatterCard({ batter, state }: { batter: Batter; state: MatchS
   const rows = career ? careerRows(career) : []
   const gold = theme.accentColor
   return (
-    <div data-testid="new-batter-card" style={{ position: 'absolute', left: 60, top: 170, width: CARD_W, color: '#fff', animation: `new-batter-in ${NEW_BATTER_MS}ms cubic-bezier(.2,.9,.3,1) both`, filter: 'drop-shadow(0 18px 34px rgba(0,0,0,.6))' }}>
+    <div data-testid="new-batter-card" style={{ position: 'absolute', left: 60, top: 298, width: CARD_W, color: '#fff', animation: `new-batter-in ${NEW_BATTER_MS}ms cubic-bezier(.2,.9,.3,1) both`, filter: 'drop-shadow(0 18px 34px rgba(0,0,0,.6))' }}>
       <div style={{ clipPath: 'polygon(0 0, 100% 0, 96% 100%, 0 100%)', background: `linear-gradient(160deg, color-mix(in srgb, ${theme.primaryColor} 55%, #04102e), #04102e 70%)`, border: `3px solid ${gold}` }}>
         <div style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 18, top: 16, zIndex: 2 }}><TeamLogo team={team} size={84} /></div>

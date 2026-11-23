@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Eye, EyeOff, Keyboard, Maximize2, Minimize2, Radio, Volume2 } from 'lucide-react'
+import { ArrowLeft, ClipboardList, Eye, EyeOff, Keyboard, Maximize2, Minimize2, Radio, Volume2 } from 'lucide-react'
 import { playSiren } from '../../lib/sound'
 import { useLiveMatch } from '../../hooks/useLiveMatch'
 import ConnectionBanner from '../../components/ConnectionBanner'
@@ -19,16 +19,22 @@ import NextPlayerPanel from '../../components/scorer/NextPlayerPanel'
 import PowerSurgeCard from '../../components/scorer/PowerSurgeCard'
 import BreaksCard from '../../components/scorer/BreaksCard'
 import type { PadAction } from './buildRequest'
+import { PhotoPopupControl } from '../../components/PhotoPopupControl'
+import { ManualScorecardModal } from '../../components/scorer/ManualScorecardModal'
+import { FeedPanel } from '../../components/scorer/FeedPanel'
+import { Panel } from '../../components/scorer/Panel'
+import { Image as ImageIcon, CalendarClock } from 'lucide-react'
+import { SessionSummaryControl } from '../../components/scorer/SessionSummaryControl'
 
 type Dlg = null | 'wicket' | 'editWicket' | 'edit' | 'undo' | 'retire' | 'penalty' | 'endInnings' | 'declare' | 'complete'
-  | 'oversLost' | 'cheat' | 'changeBowler' | 'cancelInnings' | 'session' | 'absent' | 'revise'
+  | 'oversLost' | 'cheat' | 'changeBowler' | 'cancelInnings' | 'session' | 'absent' | 'revise' | 'manual' | 'manualReset'
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+/** A folding side-panel card of buttons (see Panel: the chevron in its heading hides or shows it, remembered in this browser). */
+function Group({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <Card className="p-4">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</h3>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </Card>
+    <Panel id={id} title={title}>
+      <div className="flex flex-wrap gap-2 pt-1">{children}</div>
+    </Panel>
   )
 }
 
@@ -84,6 +90,7 @@ export default function ScorerConsole() {
             <p className="truncate text-xs text-slate-500">{state.tournamentName} · {state.venueName}</p>
           </div>
         </div>
+        <Link to={`/admin/matches/${matchId}/scorecard`} aria-label="Scorecard" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><ClipboardList className="size-4" /><span className="hidden sm:inline">Scorecard</span></Link>
         <StatusBadge status={state.status} />
         <Link to={`/producer/${matchId}`} aria-label="Producer console" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Radio className="size-4" /><span className="hidden sm:inline">Producer</span></Link>
         <Button size="sm" variant="secondary" aria-label="Preview" aria-pressed={preview} onClick={() => setPreview((p) => !p)}>{preview ? <EyeOff className="size-4" /> : <Eye className="size-4" />}<span className="hidden sm:inline">Preview</span></Button>
@@ -138,18 +145,23 @@ export default function ScorerConsole() {
             </Card>
           ) : (!finished || a.canStartSuperOver) && (
             <PreInnings state={state} busy={sc.busy} matchId={matchId}
-              onStartMatch={() => void sc.startMatch()} onStart={(i) => void sc.startInnings(i)} onComplete={() => setDlg('complete')} />
+              onRecordToss={(w, d) => void sc.recordToss(w, d)} onStartMatch={() => void sc.startMatch()} onStart={(i) => void sc.startInnings(i)} onComplete={() => setDlg('complete')} />
           )}
         </div>
 
         <aside className={cn("flex flex-col gap-4 lg:col-start-2", (needBatter || needBowler) ? "lg:row-start-2" : "lg:row-start-1")} aria-label="Scorer actions">
+          {/* live data feed: Sync now + auto-sync switch; scoring by hand keeps working alongside it */}
+          <FeedPanel matchId={matchId} apply={apply} />
+
           {inProgress && inn?.powerSurge && <PowerSurgeCard surge={inn.powerSurge} busy={sc.busy} onStart={() => void sc.powerSurge(true)} onCancel={() => void sc.powerSurge(false)} />}
 
           <BreaksCard isTest={state.isTest} current={state.break ?? (paused ? { kind: 'Other', label: state.status === 'RainDelay' ? 'Rain delay' : 'Match paused', plannedSeconds: 0, elapsedSeconds: 0 } : null)}
             canStart={state.status === 'Live' || state.status === 'InningsBreak'} busy={sc.busy}
             onStart={(k, m) => void sc.startBreak(k, m)} onResume={() => void sc.resume()} />
 
-          <Group title="Correct">
+          <Group id="correct" title="Correct">
+            {/* type figures straight in (a whole scorecard, a batter's runs, the total...); ball-by-ball carries on from them */}
+            <Button variant="primary" disabled={sc.busy || !inProgress} onClick={() => setDlg('manual')}>Edit scorecard{inn?.hasManualFigures ? ' ✎' : ''}</Button>
             <Button variant="warning" disabled={sc.busy || !a.canUndo} onClick={openUndo}>Undo ball</Button>
             <Button variant="secondary" disabled={sc.busy || !a.canUndo || !state.lastBall} onClick={() => { setEditReason('Wrong runs'); setDlg('edit') }}>Edit last ball</Button>
             <Button variant="secondary" disabled={sc.busy || !inProgress || a.awaitingNewBatter || paused} onClick={swap}>Swap strike</Button>
@@ -163,7 +175,7 @@ export default function ScorerConsole() {
 
           {inProgress && state.lastBall?.kind === 'Six' && <SixMeterPad lastBall={state.lastBall} busy={sc.busy} onSet={(m) => void sc.sixDistance(m)} />}
 
-          <Group title="Innings & match">
+          <Group id="innings-match" title="Innings & match">
             <Button variant="secondary" disabled={sc.busy || !inProgress} onClick={() => setDlg('endInnings')}>End innings</Button>
             {a.canDeclare && <Button variant="secondary" disabled={sc.busy} onClick={() => setDlg('declare')}>Declare</Button>}
             <Button variant="secondary" disabled={sc.busy || !inProgress || state.lastBall !== null} onClick={() => setDlg('cancelInnings')}>Cancel innings start</Button>
@@ -171,26 +183,39 @@ export default function ScorerConsole() {
           </Group>
 
           {state.isTest && state.testClock && (
-            <Group title={`Test clock · Day ${state.testClock.day} : Session ${state.testClock.session}`}>
+            <Group id="test-clock" title={`Test clock · Day ${state.testClock.day} : Session ${state.testClock.session}`}>
               <p className="w-full text-sm text-slate-600">{state.testClock.oversLeftToday} overs left today{state.testClock.oversLostToday > 0 ? ` (${state.testClock.oversLostToday} lost)` : ''}</p>
               <Button variant="secondary" disabled={sc.busy} onClick={() => setDlg('session')}>Next session</Button>
               <Button variant="secondary" disabled={sc.busy} onClick={() => setDlg('oversLost')}>Overs lost today</Button>
             </Group>
           )}
 
+          {/* Test: today's sessions, and the session summary card on the overlay */}
+          {state.isTest && (
+            <Panel id="session-summary" title="Session summary" icon={<CalendarClock className="size-4" aria-hidden />}
+              badge={state.graphics.SessionSummary?.isVisible ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
+              <SessionSummaryControl state={state} apply={apply} />
+            </Panel>
+          )}
+
           {state.scorecard.length > 0 && (
-            <Card className="p-4">
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Innings</h3>
+            <Panel id="innings" title="Innings">
               <ul className="space-y-1 text-sm">
                 {state.scorecard.map((c) => (
                   <li key={c.inningsNumber} className="flex justify-between"><span>{c.battingTeam.shortName} · inns {c.inningsNumber}</span><span className="font-mono font-semibold">{c.runs}/{c.wickets} ({c.overs})</span></li>
                 ))}
               </ul>
-            </Card>
+            </Panel>
           )}
 
           {/* put a team's playing XI on air without leaving the scoring screen */}
           <LineupToggle state={state} onState={apply} />
+
+          {/* pop a photo up on the stream without leaving the scoring screen */}
+          <Panel id="photo" title="Photo pop-up" icon={<ImageIcon className="size-4" aria-hidden />}
+            badge={state.graphics.Photo?.isVisible ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
+            <PhotoPopupControl state={state} apply={apply} compact />
+          </Panel>
         </aside>
       </div>
 
@@ -226,6 +251,13 @@ export default function ScorerConsole() {
         <OversLostModal current={state.testClock.oversLostToday} max={90} onClose={close} onConfirm={(n) => run(sc.oversLost(n))} />
       )}
       {dlg === 'cheat' && <CheatSheet onClose={close} />}
+      {dlg === 'manual' && inn && (
+        <ManualScorecardModal state={state} busy={sc.busy} onClose={close} onReset={() => setDlg('manualReset')}
+          onSave={(r) => void sc.setScorecard(r).then((o) => { if (o === 'ok') close() })} />
+      )}
+      <ConfirmDialog open={dlg === 'manualReset'} title="Go back to the ball-by-ball figures?" confirmLabel="Remove typed figures" danger loading={sc.busy}
+        message="Every figure typed by hand in this innings is removed; the scorecard shows only what the balls say."
+        onClose={() => setDlg('manual')} onConfirm={() => run(sc.clearScorecard())} />
       {dlg === 'changeBowler' && (
         <PlayerPicker title="Change bowler mid-over" hint="Use only if the bowler cannot finish the over (injury). The new bowler finishes the over." players={a.eligibleBowlers}
           busy={sc.busy} onClose={close} onPick={(p) => run(sc.newBowler(p.id, true))} />

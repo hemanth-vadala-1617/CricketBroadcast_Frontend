@@ -12,6 +12,7 @@ import TournamentViewModal from './TournamentViewModal'
 const tournament: Tournament = {
   id: 't1', name: 'Sample Series', shortName: 'SAMPLE', season: '2026', format: 'T20', startDate: '2026-10-02T00:00:00+00:00', endDate: '2026-11-01T00:00:00+00:00',
   logoUrl: null, status: 'Live', description: 'The opening series.', defaultMatchRulesId: 'r1', overlayThemeId: 'th1',
+  kind: 'Tournament', seriesMatches: null, seriesTeamAId: null, seriesTeamBId: null,
 }
 const rules: MatchRules = {
   id: 'r1', name: 'T20', isTest: false, ballsPerOver: 6, oversPerInnings: 20, maxOversPerBowler: 4, powerplayOvers: 6, wideRuns: 1, noBallRuns: 1, freeHitEnabled: true,

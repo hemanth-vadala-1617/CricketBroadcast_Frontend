@@ -5,7 +5,7 @@ React 19 + Vite + TypeScript + Tailwind 4 + TanStack Query + zustand + SignalR. 
 | Route | Who | What |
 |---|---|---|
 | `/login` | everyone | JWT sign-in (refresh handled automatically) |
-| `/` and `/match/:id` | public | live matches, live score + scorecard |
+| `/` | everyone | goes to the staff dashboard (`/admin`), via sign-in if needed |
 | `/overlay/:id` | **OBS Browser Source** (no login) | transparent 1920×1080 TV scorebug. `?bg=1` paints the stadium/pitch for previews, `?debug=1` shows the connection state |
 | `/scorer/:id` | Scorer/Admin | ball-by-ball scoring console (keyboard shortcuts: `0–6`, `W`, `D`, `N`, `B`, `L`, `S`, `Ctrl+Z`) |
 | `/producer/:id` | Producer/Scorer/Admin | show/hide graphics, banner, win-probability, preview |

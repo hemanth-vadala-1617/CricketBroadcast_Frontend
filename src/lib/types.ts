@@ -27,8 +27,17 @@ export interface Tournament {
   id: string; name: string; shortName: string; season: string; format: MatchFormat
   startDate: string; endDate: string; logoUrl: string | null; status: string; description: string | null
   defaultMatchRulesId: string | null; overlayThemeId: string | null
+  /** Tournament = many teams; Series = two teams playing seriesMatches matches. */
+  kind: CompetitionKind; seriesMatches: number | null; seriesTeamAId: string | null; seriesTeamBId: string | null
+  /** Read only: the series score (null for a tournament). */
+  standing?: SeriesStanding | null
 }
-export type TournamentInput = Omit<Tournament, 'id'>
+export type CompetitionKind = 'Tournament' | 'Series'
+export interface SeriesStanding {
+  teamAShortName: string; teamBShortName: string; teamAWins: number; teamBWins: number; ties: number; draws: number; noResults: number
+  played: number; remaining: number; decided: boolean; text: string
+}
+export type TournamentInput = Omit<Tournament, 'id' | 'standing'>
 
 export interface MatchRules {
   id: string; name: string; isTest: boolean; ballsPerOver: number; oversPerInnings: number; maxOversPerBowler: number
@@ -52,10 +61,12 @@ export interface MatchSummary {
   venueId: string; venueName: string; matchRulesId: string; overlayThemeId: string | null
   matchFormat: MatchFormat; status: MatchStatus; scheduledStart: string | null
   tossWinnerTeamId: string | null; tossDecision: 'Bat' | 'Bowl' | null; resultText: string | null; squadSize: number
+  seriesMatchNumber?: number | null; seriesLabel?: string | null
 }
 export interface CreateMatchInput {
   tournamentId: string; homeTeamId: string; awayTeamId: string; venueId: string; matchRulesId: string
   overlayThemeId: string | null; title: string | null; matchFormat: MatchFormat; scheduledStart: string | null
+  seriesMatchNumber?: number | null
 }
 
 export interface SquadMember { playerId: string; name: string; photoUrl: string | null; role?: string; isPlayingXI: boolean; isCaptain: boolean; isWicketKeeper: boolean; battingOrder: number }
@@ -80,22 +91,32 @@ export interface InningsState {
   projectedScore: number; leadText: string | null; leadRuns: number | null
   partnership: { runs: number; balls: number }
   freeHit: boolean; powerplay: boolean; newBallDue: boolean
-  isSuperOver?: boolean; isDls?: boolean; oversLimit?: number; deadBalls?: number
+  isSuperOver?: boolean; isDls?: boolean; oversLimit?: number; deadBalls?: number; hasManualFigures?: boolean
+  /** Runs and wickets in the last five overs bowled (the current over included). */
+  lastFiveOvers?: { overs: number; runs: number; wickets: number }
   powerSurge?: PowerSurge | null
   striker: Batter | null; nonStriker: Batter | null; bowler: Bowler | null
 }
 export interface InningsSummary { inningsNumber: number; teamShortName: string; runs: number; wickets: number; overs: string; isDeclared: boolean; text: string }
 export type BallKind = 'Dot' | 'Runs' | 'Four' | 'Six' | 'Wicket' | 'Wide' | 'NoBall' | 'Bye' | 'LegBye'
 export interface LastBall { ballId: string; label: string; kind: BallKind; runs: number; sixStreak?: number; fourStreak?: number; wicketStreak?: number; duckType?: 'Duck' | 'Golden' | 'Diamond' | null; duckName?: string | null; sixDistance?: number | null }
+/** The batter who has just been dismissed, with his final figures (the "OUT" card). id is new for every dismissal. */
+export interface OutBatter {
+  id: string; playerId: string; name: string; shortName: string; photoUrl: string | null
+  runs: number; balls: number; fours: number; sixes: number; strikeRate: number
+  dismissalText: string; fallOfWicket: string; bowlerName: string | null
+}
+export interface SeriesInfo { name: string; shortName: string; matchLabel: string; totalMatches: number; homeWins: number; awayWins: number; scoreText: string }
 export interface Milestone { id: string; kind: 'Runs' | 'Maiden' | 'FourWickets' | 'FiveWickets'; value: number; playerId: string; name: string; photoUrl: string | null; detail: string }
 // Penalty runs awarded without a ball. The id is new for every award, so the overlay can tell a new one from one already shown.
 export interface LastPenalty { id: string; runs: number }
 export interface BallChip { label: string; kind: BallKind }
 export interface OverTimeline { overNumber: number; bowlerName: string; runs: number; wickets: number; legalBalls: number; isCompleted: boolean; balls: BallChip[] }
-export interface TestClock { day: number; session: number; oversLeftToday: string; oversLostToday: number }
+export interface SessionFigures { session: number; runs: number; wickets: number; legalBalls: number; overs: string; runRate: number; isCurrent: boolean; started: boolean }
+export interface TestClock { day: number; session: number; oversLeftToday: string; oversLostToday: number; sessions?: SessionFigures[] }
 export interface WinProbability { home: number; draw: number; away: number }
 export interface GraphicVisibility { isVisible: boolean; payload: Record<string, unknown> | null }
-export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup'
+export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary'
 
 /** The stoppage in progress (strategic timeout, drinks break, lunch...). elapsedSeconds is as of when the server built this state. */
 export interface MatchBreak { kind: string; label: string; plannedSeconds: number; elapsedSeconds: number }
@@ -116,7 +137,7 @@ export interface MatchActions {
   availableBatters: PlayerLite[]; eligibleBowlers: PlayerLite[]; battingXI: PlayerLite[]; fieldingXI: PlayerLite[]
 }
 
-export interface BatterLine { playerId: string; name: string; isCaptain: boolean; isWicketKeeper: boolean; runs: number; balls: number; fours: number; sixes: number; strikeRate: number; status: string; dismissalText: string }
+export interface BatterLine { playerId: string; name: string; isCaptain: boolean; isWicketKeeper: boolean; runs: number; balls: number; fours: number; sixes: number; strikeRate: number; status: string; dismissalText: string; outByHand?: boolean }
 export interface BowlerLine { playerId: string; name: string; overs: string; maidens: number; runs: number; wickets: number; wides: number; noBalls: number; economy: number }
 export interface FallOfWicket { wicketNumber: number; score: number; overs: string; batterName: string }
 export interface InningsScorecard {
@@ -137,6 +158,9 @@ export interface MatchState {
   resultText: string | null; resultType: string | null; tournamentName: string; venueName: string; backgroundUrl: string | null
   theme: Theme; homeTeam: TeamLite; awayTeam: TeamLite; tossText: string | null; ballsPerOver: number; oversPerInnings: number
   milestones?: Milestone[]
+  lastDismissal?: OutBatter | null
+  /** Set for a match of a series: "2nd ODI" and the series score. */
+  series?: SeriesInfo | null
   break?: MatchBreak | null
   innings: InningsState | null; previousInnings: InningsSummary[]; scorecard: InningsScorecard[]
   lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; testClock: TestClock | null; winProbability: WinProbability

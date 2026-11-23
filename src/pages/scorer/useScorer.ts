@@ -4,6 +4,7 @@ import { newId } from '../../lib/utils'
 import { toast } from '../../store/useToast'
 import type { MatchState } from '../../lib/types'
 import { buildBall, createIdempotency, type Outcome, type PadAction } from './buildRequest'
+import type { ManualScorecardRequest } from './manualScorecard'
 
 export interface InningsStartInput { battingTeamId?: string | null; strikerId: string; nonStrikerId: string; bowlerId: string; superOver?: boolean }
 export interface CompleteInput { resultType: 'Win' | 'Tie' | 'Draw' | 'NoResult' | 'Abandoned'; winnerTeamId?: string | null; resultText?: string | null }
@@ -60,6 +61,10 @@ export function useScorer(matchId: string, apply: (s: MatchState) => void) {
     absentHurt: (playerId: string, absent = true) => run(() => api.post<MatchState>(`${sc}/absent-hurt`, { playerId, absent })),
     revise: (overs: number | null, target: number | null, reason: string) => run(() => api.post<MatchState>(`${sc}/revise`, { overs, target, reason })),
     cancelInnings: () => run(() => api.post<MatchState>(`${rv}/cancel-innings`)),
+    /** Edit scorecard: the figures typed by hand (ball-by-ball scoring carries on from them). */
+    setScorecard: (r: ManualScorecardRequest) => run(() => api.put<MatchState>(`${sc}/scorecard`, r)),
+    clearScorecard: () => run(() => api.del<MatchState>(`${sc}/scorecard`)),
+    recordToss: (tossWinnerTeamId: string, tossDecision: 'Bat' | 'Bowl') => run(() => api.post<MatchState>(`${m}/toss`, { tossWinnerTeamId, tossDecision })),
     startMatch: () => run(() => api.post<MatchState>(`${m}/start`)),
     startInnings: (i: InningsStartInput) => run(() => api.post<MatchState>(`${m}/innings/start`, i)),
     endInnings: (declared: boolean) => run(() => api.post<MatchState>(`${m}/innings/end`, { declared })),

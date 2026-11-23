@@ -10,8 +10,6 @@ import { RouteBoundary } from './components/ErrorBoundary'
 
 // Every screen is lazy: the OBS overlay must not download the admin app, and vice versa.
 const Login = lazy(() => import('./pages/Login'))
-const PublicHome = lazy(() => import('./pages/public/PublicHome'))
-const PublicMatch = lazy(() => import('./pages/public/PublicMatch'))
 const OverlayPage = lazy(() => import('./pages/overlay/OverlayPage'))
 const ScorerConsole = lazy(() => import('./pages/scorer/ScorerConsole'))
 const ProducerConsole = lazy(() => import('./pages/producer/ProducerConsole'))
@@ -50,8 +48,8 @@ export default function App() {
       <Suspense fallback={<Spinner />}>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={<PublicHome />} />
-          <Route path="/match/:matchId" element={<PublicMatch />} />
+          {/* no public pages: the home address goes to the staff dashboard (sign-in first when needed) */}
+          <Route path="/" element={<Navigate to="/admin" replace />} />
           <Route path="/overlay/:matchId" element={<OverlayPage />} />
 
           <Route path="/scorer/:matchId" element={<RequireAuth roles={SCORING}><ScorerConsole /></RequireAuth>} />

@@ -60,11 +60,29 @@ export default function TournamentViewModal({ tournament: t, isAdmin, onClose, o
             <h3 className="text-xl font-bold text-slate-900">{t.name}</h3>
             <p className="text-sm text-slate-500">{t.shortName} · {t.season}</p>
             <div className="mt-2 flex flex-wrap gap-2">
+              {t.kind === 'Series' && <Badge tone="amber">{`${t.seriesMatches ?? '?'}-match series`}</Badge>}
               <Badge tone="blue">{t.format}</Badge>
               <Badge tone={t.status === 'Live' ? 'green' : t.status === 'Completed' ? 'purple' : 'gray'}>{t.status}</Badge>
             </div>
           </div>
         </div>
+
+        {t.standing && (
+          <section aria-label="Series score" data-testid="series-standing" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <div className="flex items-center gap-4 font-display text-slate-900">
+              <span className="text-lg font-bold">{t.standing.teamAShortName}</span>
+              <span className="text-3xl font-bold">{t.standing.teamAWins}<span className="mx-1 text-slate-400">-</span>{t.standing.teamBWins}</span>
+              <span className="text-lg font-bold">{t.standing.teamBShortName}</span>
+            </div>
+            <div className="text-right">
+              <div className="font-semibold text-emerald-800">{t.standing.text}</div>
+              <div className="text-xs text-slate-600">
+                {t.standing.played} of {t.seriesMatches} played
+                {t.standing.ties + t.standing.draws + t.standing.noResults > 0 && ` · ${[t.standing.ties && `${t.standing.ties} tied`, t.standing.draws && `${t.standing.draws} drawn`, t.standing.noResults && `${t.standing.noResults} no result`].filter(Boolean).join(', ')}`}
+              </div>
+            </div>
+          </section>
+        )}
 
         <dl className="rounded-lg border border-slate-200 px-4">
           <Row label="Dates">{formatDay(t.startDate)} → {formatDay(t.endDate)}{days > 0 && <span className="ml-2 text-slate-500">({days} {days === 1 ? 'day' : 'days'})</span>}</Row>
@@ -116,6 +134,7 @@ export default function TournamentViewModal({ tournament: t, isAdmin, onClose, o
                             {m.homeTeamName} <span className="text-xs font-medium text-slate-400">vs</span> {m.awayTeamName}
                             <TeamBadge team={{ name: m.awayTeamName, shortName: m.awayShortName, logoUrl: null, primaryColor: null }} size={24} />
                           </div>
+                          {m.seriesLabel && <div className="text-xs font-semibold text-amber-700">{m.seriesLabel}</div>}
                           {m.resultText && <div className="text-xs text-slate-500">{m.resultText}</div>}
                         </Td>
                         <Td>{m.venueName}</Td>

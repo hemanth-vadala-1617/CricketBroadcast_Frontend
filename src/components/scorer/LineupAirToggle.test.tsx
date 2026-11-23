@@ -42,7 +42,10 @@ describe('LineupToggle', () => {
 
   it('both toggles read Off when nothing is on air', () => {
     render(<LineupToggle state={offAir()} onState={() => undefined} />)
-    for (const b of screen.getAllByRole('button')) expect(b).toHaveAttribute('aria-pressed', 'false')
+    // the team toggles (the card's heading is a fold button too, without aria-pressed)
+    const toggles = screen.getAllByRole('button').filter((b) => !b.hasAttribute('aria-expanded'))
+    expect(toggles.length).toBeGreaterThan(0)
+    for (const b of toggles) expect(b).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('tapping an off team puts its XI on air (and hands the new state back)', async () => {

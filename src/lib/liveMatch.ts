@@ -54,7 +54,8 @@ async function start(matchId: string) {
 
   const conn = new signalR.HubConnectionBuilder()
     .withUrl(`${API_URL}/hubs/match`)
-    .withAutomaticReconnect([0, 1000, 2000, 5000, 10000])
+    // Never give up: an overlay in OBS runs for hours and must come back by itself after the API or the Wi-Fi drops.
+    .withAutomaticReconnect({ nextRetryDelayInMilliseconds: (ctx) => RETRY_MS[Math.min(ctx.previousRetryCount, RETRY_MS.length - 1)] })
     .configureLogging(signalR.LogLevel.Warning)
     .build()
   connection = conn
@@ -62,30 +63,66 @@ async function start(matchId: string) {
   conn.on('MatchStateUpdated', (s: MatchState) => useLiveStore.getState().apply(s))
   conn.onreconnecting(() => useLiveStore.setState({ status: 'reconnecting' }))
   conn.onreconnected(() => { void join(matchId).catch(() => useLiveStore.setState({ status: 'offline' })) })
-  conn.onclose(() => { if (connection === conn) useLiveStore.setState({ status: 'offline' }) })
+  conn.onclose(() => { if (connection === conn) { useLiveStore.setState({ status: 'offline' }); scheduleRestart(conn, matchId) } })
 
   // HTTP first so the screen is never blank while the socket negotiates.
-  void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) })
-
-  try {
-    await conn.start()
-    if (connection !== conn) return
-    await join(matchId)
-  } catch (e) {
-    // a wrong match id is not a connectivity problem: say so instead of retrying forever
-    const missing = e instanceof Error && /match not found/i.test(e.message)
-    if (connection === conn) useLiveStore.setState({ status: missing ? 'notfound' : 'offline' })
-  }
+  resync(matchId)
+  await connect(conn, matchId)
 
   // Belt and braces: re-read the state every 30 s so a missed event can never leave the overlay wrong.
   clearInterval(resyncTimer)
-  resyncTimer = setInterval(() => {
-    void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) })
-  }, 30_000)
+  resyncTimer = setInterval(() => resync(matchId), 30_000)
+}
+
+const RETRY_MS = [0, 1000, 2000, 5000, 10_000]
+let restartTimer: ReturnType<typeof setTimeout> | undefined
+let restartAttempt = 0
+
+function resync(matchId: string) {
+  void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) })
+}
+
+/** Starts the socket and joins the match; when the server cannot be reached yet (OBS opened before the API), keeps trying. */
+async function connect(conn: signalR.HubConnection, matchId: string) {
+  try {
+    if (conn.state === signalR.HubConnectionState.Disconnected) await conn.start()
+    if (connection !== conn) return
+    await join(matchId)
+    restartAttempt = 0
+  } catch (e) {
+    // a wrong match id is not a connectivity problem: say so instead of retrying forever
+    const missing = e instanceof Error && /match not found/i.test(e.message)
+    if (connection !== conn) return
+    useLiveStore.setState({ status: missing ? 'notfound' : 'offline' })
+    if (!missing) scheduleRestart(conn, matchId)
+  }
+}
+
+function scheduleRestart(conn: signalR.HubConnection, matchId: string) {
+  clearTimeout(restartTimer)
+  const delay = RETRY_MS[Math.min(++restartAttempt, RETRY_MS.length - 1)]
+  restartTimer = setTimeout(() => { if (connection === conn && currentMatch === matchId) void connect(conn, matchId) }, delay)
+}
+
+// A window that was hidden, covered or asleep (the browser slows its timers right down) catches up the moment it is looked at
+// again, and a dropped socket is restarted straight away instead of waiting for the next retry.
+function wake() {
+  const conn = connection; const matchId = currentMatch
+  if (!conn || !matchId) return
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+  resync(matchId)
+  if (conn.state === signalR.HubConnectionState.Disconnected) { clearTimeout(restartTimer); void connect(conn, matchId) }
+}
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', wake)
+  window.addEventListener('focus', wake)
+  window.addEventListener('online', wake)
 }
 
 function stop() {
   clearInterval(resyncTimer)
+  clearTimeout(restartTimer)
+  restartAttempt = 0
   const conn = connection
   connection = null
   currentMatch = null

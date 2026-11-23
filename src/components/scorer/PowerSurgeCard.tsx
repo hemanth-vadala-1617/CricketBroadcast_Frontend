@@ -1,14 +1,15 @@
 import { Zap } from 'lucide-react'
 import type { PowerSurge } from '../../lib/types'
-import { Button, Card } from '../ui'
+import { Button } from '../ui'
+import { Panel } from './Panel'
 
 /** The Power Surge button in the side panel: one tap puts the Power Surge announcement and its "N overs left" tag on air. */
 export default function PowerSurgeCard({ surge, busy, onStart, onCancel }: { surge: PowerSurge; busy: boolean; onStart: () => void; onCancel: () => void }) {
   const overs = `${surge.overs} ${surge.overs === 1 ? 'over' : 'overs'}`
   return (
-    <Card className="border-violet-300 bg-violet-50 p-4" data-testid="power-surge-card">
-      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-violet-900"><Zap className="size-4" aria-hidden />Power Surge</h3>
-
+    <Panel id="power-surge" title="Power Surge" icon={<Zap className="size-4" aria-hidden />} testId="power-surge-card"
+      className="border-violet-300 bg-violet-50" titleClassName="font-bold text-violet-900"
+      badge={surge.active ? <span className="rounded bg-violet-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
       {surge.active && (
         <p role="status" className="mb-3 rounded-lg bg-violet-600 px-3 py-2 text-sm font-bold text-white">
           On air: {surge.oversLeft} {surge.oversLeft === 1 ? 'over' : 'overs'} left
@@ -35,6 +36,6 @@ export default function PowerSurgeCard({ surge, busy, onStart, onCancel }: { sur
         <p className="text-sm text-slate-600">Not available now: it can start from over {surge.earliestOver} to over {surge.latestOver}.</p>
       )}
       {surge.canCancel && <Button variant="ghost" size="sm" className="mt-2" disabled={busy} onClick={onCancel}>Cancel Power Surge</Button>}
-    </Card>
+    </Panel>
   )
 }

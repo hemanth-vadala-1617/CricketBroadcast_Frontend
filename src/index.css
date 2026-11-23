@@ -70,6 +70,66 @@ html.dark { color-scheme: dark; }
 /* the picture-and-text cards keep their own light-on-dark look; only native widgets need to know */
 .dark input, .dark select, .dark textarea { color-scheme: dark; }
 
+/* ---------- admin look ----------
+   The admin pages (html.admin-look, set by store/useTheme.ts on /admin only) get a calm, airy design: an off-white canvas, the app in one
+   big rounded frame, pill buttons with a near-black primary, soft hairline borders, large rounded cards. The scorer / producer consoles,
+   the public pages and the overlay keep their own look. The shared components carry ui-* marker classes for these rules; these rules are
+   not in a Tailwind layer, so they win over the utilities, and each has a dark counterpart (html.dark.admin-look). */
+html.admin-look body { background: #eceef1; }
+html.dark.admin-look body { background: #05080f; }
+/* the big rounded frame the pages sit in (layouts/AppShell.tsx) */
+.admin-look .admin-frame { border-color: #e4e6ea; }
+html.dark.admin-look .admin-frame { background-color: #0c1220; border-color: #1a2436; }
+
+/* boxes drawn by hand on the admin pages (player rows, folder headers, step cards...) follow along: rounder, softer lines */
+.admin-look .rounded-lg { border-radius: 12px; }
+.admin-look .rounded-xl { border-radius: 18px; }
+.admin-look .border-slate-200 { border-color: #e7e8eb; }
+html.dark.admin-look .border-slate-200 { border-color: #1f2a3d; }
+.admin-look .shadow-sm { box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+
+.admin-look .ui-card { border-radius: 20px; border-color: #e7e8eb; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+html.dark.admin-look .ui-card { border-color: #1f2a3d; background-color: #0f1626; }
+
+.admin-look .ui-btn { border-radius: 9999px; }
+.admin-look .ui-btn-md { padding: .55rem 1.1rem; }
+.admin-look .ui-btn-primary { background-color: #111318; color: #fff; }
+.admin-look .ui-btn-primary:hover { background-color: #2b2e36; }
+.admin-look .ui-btn-primary:focus-visible { outline-color: #111318; }
+html.dark.admin-look .ui-btn-primary { background-color: #f1f5f9; color: #0b1220; }
+html.dark.admin-look .ui-btn-primary:hover { background-color: #ffffff; }
+html.dark.admin-look .ui-btn-primary:focus-visible { outline-color: #f1f5f9; }
+.admin-look .ui-btn-secondary { border-color: #e2e4e8; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+html.dark.admin-look .ui-btn-secondary { border-color: #263248; background-color: #121a2b; color: #e2e8f0; }
+html.dark.admin-look .ui-btn-secondary:hover { background-color: #18223a; }
+
+.admin-look .ui-field { border-radius: 12px; border-color: #e2e4e8; box-shadow: none; }
+.admin-look .ui-field:focus { border-color: #111318; box-shadow: 0 0 0 3px rgba(17, 19, 24, .08); }
+html.dark.admin-look .ui-field { border-color: #263248; background-color: #0b1220; }
+html.dark.admin-look .ui-field:focus { border-color: #cbd5e1; box-shadow: 0 0 0 3px rgba(203, 213, 225, .12); }
+
+.admin-look .ui-filterbar { border-radius: 18px; border-color: #e7e8eb; box-shadow: none; background-color: #f6f7f9; }
+html.dark.admin-look .ui-filterbar { border-color: #1f2a3d; background-color: #0f1626; }
+
+.admin-look .ui-page-header { margin-bottom: 1.75rem; }
+.admin-look .ui-page-title { font-size: 2.25rem; line-height: 2.6rem; font-weight: 600; letter-spacing: -.025em; color: #111318; }
+html.dark.admin-look .ui-page-title { color: #f8fafc; }
+.admin-look .ui-page-sub { margin-top: .35rem; font-size: .9rem; color: #6b7280; }
+html.dark.admin-look .ui-page-sub { color: #94a3b8; }
+
+.admin-look .ui-badge { border-color: transparent; }
+
+.admin-look .ui-backdrop { background-color: rgba(15, 17, 21, .35); backdrop-filter: blur(3px); }
+.admin-look .ui-modal { border-radius: 24px; box-shadow: 0 24px 60px rgba(16, 24, 40, .18); }
+.admin-look .ui-modal-head, .admin-look .ui-modal-foot { border-color: #eef0f2; padding-left: 1.5rem; padding-right: 1.5rem; }
+html.dark.admin-look .ui-modal { background-color: #0f1626; }
+html.dark.admin-look .ui-modal-head, html.dark.admin-look .ui-modal-foot { border-color: #1f2a3d; }
+
+.admin-look .ui-thead { background-color: transparent; border-color: #eef0f2; color: #8b9099; }
+html.dark.admin-look .ui-thead { border-color: #1f2a3d; color: #7c8aa0; }
+.admin-look .ui-menu { border-radius: 14px; border-color: #e7e8eb; box-shadow: 0 16px 40px rgba(16, 24, 40, .14); }
+html.dark.admin-look .ui-menu { border-color: #263248; background-color: #121a2b; }
+
 /* Phones: a list table turns into one card per row, each value labelled by its column heading (labels are set by <Table>). */
 @media (max-width: 639px) {
   table.stack-table { min-width: 0 !important; }

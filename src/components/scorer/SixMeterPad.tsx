@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Button, Card, Input } from '../ui'
+import { Button, Input } from '../ui'
 import { cn } from '../../lib/utils'
 import type { LastBall } from '../../lib/types'
 import { tierFor } from '../overlay/sixMeter'
+import { Panel } from './Panel'
 
 const QUICK = [70, 80, 90, 100, 105]
 export const MAX_METERS = 200
@@ -14,13 +15,13 @@ export default function SixMeterPad({ lastBall, busy, onSet }: { lastBall: LastB
   const valid = Number.isInteger(typed) && typed >= 1 && typed <= MAX_METERS
   const current = lastBall.sixDistance ?? null
   return (
-    <Card className="p-4" data-testid="six-meter-pad">
+    <Panel id="six-meter" title="Six meter" testId="six-meter-pad"
+      badge={current ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold normal-case text-white">{current} m on air</span> : undefined}>
       {(lastBall.sixStreak ?? 0) >= 2 && (
         <p data-testid="six-streak-note" className="mb-3 rounded-lg bg-orange-100 px-3 py-2 text-sm font-bold text-orange-900">
           {lastBall.sixStreak === 2 ? 'Back-to-back sixes' : `${lastBall.sixStreak} sixes in a row`}: the special graphic is on air.
         </p>
       )}
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Six meter</h3>
       <p className="mb-3 text-xs text-slate-500">
         {current ? <>On air: <strong>{current} m</strong> ({tierFor(current).label.toLowerCase()}).</> : 'How far did that six go? Tap a distance to show it on screen.'}
       </p>
@@ -37,6 +38,6 @@ export default function SixMeterPad({ lastBall, busy, onSet }: { lastBall: LastB
         <Button type="submit" size="sm" disabled={busy || !valid}>Show</Button>
         {current && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => onSet(null)}>Clear</Button>}
       </form>
-    </Card>
+    </Panel>
   )
 }

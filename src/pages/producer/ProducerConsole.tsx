@@ -9,6 +9,7 @@ import type { GraphicKey, MatchState } from '../../lib/types'
 import ThemeToggle from '../../components/ThemeToggle'
 import { Badge, Button, Card, Field, ImageUpload, Input, Spinner } from '../../components/ui'
 import { normalise, type Prob, type ProbKey } from './winProb'
+import { PhotoPopupControl } from '../../components/PhotoPopupControl'
 
 /** Time one team's XI needs to roll out card by card, plus a few seconds to read it (matches the overlay animation). */
 const lineupHoldMs = (players: number) => 450 + players * 170 + 4500
@@ -20,6 +21,7 @@ const GRAPHICS: { key: GraphicKey; label: string; hint: string }[] = [
   { key: 'Timeline', label: 'Timeline', hint: 'Last two overs, ball by ball' },
   { key: 'WinProbability', label: 'Win probability', hint: 'Shown inside the scorebug strip' },
   { key: 'FullScorecard', label: 'Full scorecard', hint: 'Full-screen scorecard panel' },
+  { key: 'SessionSummary', label: 'Session summary', hint: "Test matches: today's sessions (runs, overs, run rate)" },
 ]
 
 function PreviewFrame({ matchId }: { matchId: string }) {
@@ -155,8 +157,8 @@ export default function ProducerConsole() {
             <Card className="p-4">
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Graphics</h2>
               <ul className="flex flex-col gap-2">
-                {GRAPHICS.map((g) => {
-                  const on = state.graphics[g.key].isVisible
+                {GRAPHICS.filter((g) => g.key !== 'SessionSummary' || state.isTest).map((g) => {
+                  const on = state.graphics[g.key]?.isVisible ?? false
                   return (
                     <li key={g.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
                       <div className="min-w-0">
@@ -184,6 +186,8 @@ export default function ProducerConsole() {
                 </div>
               </div>
             </Card>
+
+            <Card className="p-4"><PhotoPopupControl state={state} apply={apply} /></Card>
 
             <Card className="p-4">
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Win probability</h2>

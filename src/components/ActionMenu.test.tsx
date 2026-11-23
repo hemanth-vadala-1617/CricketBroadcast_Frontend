@@ -131,3 +131,20 @@ describe('ActionMenu', () => {
     expect(screen.getByRole('menu').style.position).toBe('fixed')
   })
 })
+
+describe('ActionMenu as a labelled button (page header "Create")', () => {
+  it('shows the label instead of three dots, lists items with their hints, and runs the chosen one', async () => {
+    const series = vi.fn()
+    render(<ActionMenu label="Create" trigger={<>Create</>} items={[
+      { label: 'Tournament', hint: 'Many teams', onSelect: vi.fn() },
+      { label: 'Series', hint: 'Two teams, a set number of matches', onSelect: series },
+    ]} />)
+    const button = screen.getByRole('button', { name: 'Create' })
+    expect(button).toHaveAttribute('aria-haspopup', 'menu')
+    await userEvent.click(button)
+    expect(screen.getByRole('menuitem', { name: /Series/ })).toHaveTextContent('Two teams, a set number of matches')
+    await userEvent.click(screen.getByRole('menuitem', { name: /Series/ }))
+    expect(series).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+})

@@ -141,11 +141,12 @@ export default function TeamsPage() {
           header={<div className="flex items-center gap-4"><TeamBadge team={viewing} size={72} /><div><h3 className="text-xl font-bold text-slate-900">{viewing.name}</h3><div className="mt-2 flex gap-2"><Badge>{viewing.shortName}</Badge><Badge tone={viewing.isActive ? 'green' : 'amber'}>{viewing.isActive ? 'Active' : 'Inactive'}</Badge></div></div></div>}
           rows={[
             { label: 'Short name', value: viewing.shortName }, { label: 'Country', value: viewing.country || null },
-            { label: 'Players', value: viewing.playerCount },
+            // the count follows adds / removes made in this dialog (the team list is refreshed after each one)
+            { label: 'Players', value: (teams.data ?? []).find((t) => t.id === viewing.id)?.playerCount ?? viewing.playerCount },
             { label: 'Competitions', value: competitionNames(viewing, tournaments.data ?? []).join(', ') || null },
             { label: 'Colours', value: <span className="flex gap-2">{[viewing.primaryColor, viewing.secondaryColor].map((c, i) => c ? <span key={i} title={c} className="size-6 rounded border border-slate-200" style={{ background: c }} /> : null)}</span> },
           ]}>
-          <TeamPlayersList teamId={viewing.id} onOpen={setViewingPlayer} />
+          <TeamPlayersList teamId={viewing.id} teamName={viewing.name} canManage={isAdmin} onOpen={setViewingPlayer} />
         </DetailsModal>
       )}
       {viewingPlayer && <PlayerViewModal key={viewingPlayer.id} player={viewingPlayer} isAdmin={false} onClose={() => setViewingPlayer(null)} onEdit={() => {}} />}

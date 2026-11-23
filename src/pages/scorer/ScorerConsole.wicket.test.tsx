@@ -16,6 +16,7 @@ vi.mock('../../lib/api', async (orig) => {
 vi.mock('../../hooks/useLiveMatch', () => ({ useLiveMatch: () => ({ state: current, status: 'live', apply }) }))
 // the TV preview is an iframe of another page; not needed here
 vi.mock('../../components/scorer/ScoreStrip', () => ({ default: () => null }))
+vi.mock('../../components/scorer/FeedPanel', () => ({ FeedPanel: () => null }))   // has its own tests (FeedPanel.test.tsx)
 
 import ScorerConsole from './ScorerConsole'
 

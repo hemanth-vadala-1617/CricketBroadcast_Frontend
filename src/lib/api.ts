@@ -1,6 +1,6 @@
 ﻿import { API_URL } from './utils'
 import type { AuthResponse } from './types'
-import { useAuthStore } from '../store/useAuthStore'
+import { readStoredSession, useAuthStore } from '../store/useAuthStore'
 
 export class ApiError extends Error {
   readonly status: number
@@ -26,20 +26,44 @@ async function toError(res: Response): Promise<ApiError> {
 
 let refreshing: Promise<boolean> | null = null
 
-/** Single-flight refresh: concurrent 401s share one refresh call. */
-async function refreshSession(): Promise<boolean> {
-  const { token, refreshToken, setSession, logout } = useAuthStore.getState()
-  if (!token || !refreshToken) return false
-  refreshing ??= (async () => {
+/** Runs fn while holding a lock shared by every window of this app, so two windows never refresh at the same moment. */
+function acrossWindows<T>(fn: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+  return locks?.request ? locks.request('cs.auth.refresh', fn) : fn()
+}
+
+/** True (and takes it over) when another window has already saved a newer session than the token this request used. */
+function adoptNewerSession(used: string): boolean {
+  const stored = readStoredSession()
+  if (!stored || stored.token === used) return false
+  useAuthStore.getState().adopt(stored)
+  return true
+}
+
+/**
+ * Single-flight refresh: concurrent 401s share one refresh call, and windows take turns. Every refresh rotates the refresh token
+ * (the old one is revoked), so a window first checks whether another window has already refreshed and simply uses those tokens.
+ */
+async function refreshSession(used: string): Promise<boolean> {
+  // cleared after the assignment (not inside fn): fn can finish synchronously, before refreshing is even set
+  refreshing ??= acrossWindows(async () => {
     try {
+      if (adoptNewerSession(used)) return true
+      const { token, refreshToken, setSession, logout } = useAuthStore.getState()
+      if (!token || !refreshToken) { if (token) logout(); return false }
       const res = await fetch(`${API_URL}/api/auth/refresh`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, refreshToken }),
       })
-      if (!res.ok) { logout(); return false }
+      if (!res.ok) {
+        if (adoptNewerSession(token)) return true
+        // Only a rejected session signs out. A server that is restarting or busy (5xx, 429) keeps the session for the next try.
+        if (res.status === 400 || res.status === 401 || res.status === 403) logout()
+        return false
+      }
       setSession((await res.json()) as AuthResponse)
       return true
-    } catch { return false } finally { refreshing = null }
-  })()
+    } catch { return false }
+  }).finally(() => { refreshing = null })
   return refreshing
 }
 
@@ -52,8 +76,7 @@ async function send(method: string, path: string, body: unknown, retry: boolean)
   else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body) }
 
   const res = await fetch(`${API_URL}${path}`, { method, headers, body: payload })
-  if (res.status === 401 && retry && token && (await refreshSession())) return send(method, path, body, false)
-  if (res.status === 401 && token) useAuthStore.getState().logout()
+  if (res.status === 401 && retry && token && (await refreshSession(token))) return send(method, path, body, false)
   return res
 }
 

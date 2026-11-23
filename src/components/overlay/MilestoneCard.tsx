@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MatchState, Milestone } from '../../lib/types'
 import { assetUrl, initials } from '../../lib/utils'
 import { EVENT_MS } from './EventBurst'
+import { OUT_CARD_DELAY_MS, OUT_CARD_MS } from './OutBatterCard'
 import { MILESTONE_MS, describeMilestone, freshMilestones } from './milestone'
 
 /**
@@ -34,7 +35,9 @@ export function useMilestones(state: MatchState, enabled: boolean): Milestone | 
     if (busy.current) return
     busy.current = true   // claimed while we wait for the burst to clear
     const k = state.lastBall?.kind
-    const wait = k === 'Four' || k === 'Six' || k === 'Wicket' ? EVENT_MS + 200 : 600
+    // after a wicket the dismissed batter's OUT card has the right-hand slot first
+    const wait = k === 'Wicket' && state.lastDismissal ? OUT_CARD_DELAY_MS + OUT_CARD_MS + 300
+      : k === 'Four' || k === 'Six' || k === 'Wicket' ? EVENT_MS + 200 : 600
     timers.current.push(window.setTimeout(() => next.current(), wait))
   }, [state, enabled])
 
@@ -57,7 +60,7 @@ export function MilestoneCard({ milestone }: { milestone: Milestone }) {
   const c = TIER[v.tier]
   const photo = assetUrl(milestone.photoUrl)
   return (
-    <div data-testid="milestone-card" data-kind={milestone.kind} data-tier={v.tier} style={{ position: 'absolute', right: 40, top: 200, width: 620, color: '#fff', animation: `ms-in ${MILESTONE_MS}ms cubic-bezier(.2,.9,.3,1) both`, filter: 'drop-shadow(0 16px 30px rgba(0,0,0,.6))' }}>
+    <div data-testid="milestone-card" data-kind={milestone.kind} data-tier={v.tier} style={{ position: 'absolute', right: 40, top: 298, width: 620, color: '#fff', animation: `ms-in ${MILESTONE_MS}ms cubic-bezier(.2,.9,.3,1) both`, filter: 'drop-shadow(0 16px 30px rgba(0,0,0,.6))' }}>
       <div style={{ clipPath: 'polygon(4% 0, 100% 0, 100% 100%, 0 100%)', background: `linear-gradient(120deg, ${c.dark}, ${c.mid} 60%, ${c.dark})`, borderBottom: `6px solid ${c.light}`, padding: '20px 26px 20px 170px', minHeight: 230, position: 'relative' }}>
         <div style={{ position: 'absolute', left: 22, top: 22, width: 130, height: 190, overflow: 'hidden', background: `linear-gradient(180deg, ${c.light}, ${c.mid})`, borderRadius: 10, display: 'grid', placeItems: photo ? undefined : 'center' }}>
           {photo ? <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />

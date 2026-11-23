@@ -12,13 +12,16 @@ describe('BroadcastOverlay - reference Test-match scorebug', () => {
   it('shows every element of the reference screenshot', () => {
     render(<BroadcastOverlay state={referenceState()} />)
     for (const text of [
-      'Bangladesh', 'Australia', '355-7', '114.1', 'BOWLING', '1st Inng.: 198-10',
-      'CRR: 3.11', "P'SHIP: 1(2)", 'BAN lead by 157 runs',
-      'Day 3 : Session 1', 'Overs left today: 85.5', 'AUS 41%', 'DRAW 7%', 'BAN 52%',
-      'BATSMAN', 'Mehidy Hasan', '34 (80)', '4s:3', '6s:0', 'SR:42.50',
-      'Taijul Islam', '1 (2)', 'SR:50.00', 'BOWLER', 'Pat Cummins', '1-52 (22.1)', 'Econ:2.35',
-      'TIMELINE', 'Over 114', 'Over 115', '= 1', '= 0',
+      'Bangladesh', 'Australia', '355/7', '114.1', 'BOWLING', '198/10 · 70.2', 'LAST BALL',
+      'CRR 3.11', "P'SHIP 1 (2)", 'BAN lead by 157 runs',
+      'DAY 3 · SESSION 1', 'OVERS LEFT TODAY 85.5',
+      'BATTING', 'Mehidy Hasan', '4s 3', '6s 0', 'SR 42.50',
+      'Taijul Islam', 'SR 50.00', 'Pat Cummins', 'ECON 2.35',
+      'OV 114', 'THIS OVER', '= 1', '= 0',
+      'YET TO BAT', 'LAST 5 OVERS', 'BOUNDARIES', 'EXTRAS', 'AUS 41%', 'DRAW 7%', 'BAN 52%',
     ]) expect(screen.getAllByText(text).length, text).toBeGreaterThan(0)
+    expect(screen.getAllByTestId('card-figures').map((e) => e.textContent)).toEqual(['34 (80)', '1 (2)', '1-52 (22.1)'])
+    expect(screen.getAllByTestId('team-flag-tab')).toHaveLength(2)
   })
 
   it('draws the timeline chips with the wicket and the single', () => {
@@ -35,14 +38,14 @@ describe('BroadcastOverlay - reference Test-match scorebug', () => {
   it('does not render a graphic whose visibility is off', () => {
     render(<BroadcastOverlay state={withGraphics(referenceState(), { Scorebug: false, BatterCards: false, BowlerCard: false, Timeline: false })} />)
     expect(screen.queryByTestId('scorebug')).toBeNull()
-    expect(screen.queryByText('BATSMAN')).toBeNull()
-    expect(screen.queryByText('BOWLER')).toBeNull()
+    expect(screen.queryByText('BATTING')).toBeNull()
+    expect(screen.queryByText('BOWLING')).toBeNull()
     expect(screen.queryByTestId('timeline')).toBeNull()
   })
 
   it('hides the win probability strip when its graphic is off or the numbers are zero', () => {
     const { rerender } = render(<BroadcastOverlay state={withGraphics(referenceState(), { WinProbability: false })} />)
-    expect(screen.queryByText('AUS 41%')).toBeNull()
+    expect(screen.queryByTestId('win-probability')).toBeNull()
     rerender(<BroadcastOverlay state={referenceState({ winProbability: { home: 0, draw: 0, away: 0 } })} />)
     expect(screen.queryByTestId('win-probability')).toBeNull()
   })
@@ -71,11 +74,11 @@ describe('BroadcastOverlay - limited overs', () => {
   it('shows target, required rate, free hit and powerplay', () => {
     render(<BroadcastOverlay state={limitedOversState()} />)
     expect(screen.getByText('TARGET 181')).toBeInTheDocument()
-    expect(screen.getByText('RRR : 9.40')).toBeInTheDocument()
+    expect(screen.getByText('RRR 9.40')).toBeInTheDocument()
     expect(screen.getByText('BAN NEED 141 RUNS FROM 90 BALLS')).toBeInTheDocument()
     expect(screen.getByText('FREE HIT')).toBeInTheDocument()
     expect(screen.getByText('POWERPLAY')).toBeInTheDocument()
-    expect(screen.getByText('Overs 5.0/20')).toBeInTheDocument()
+    expect(screen.getByText('OVERS 5.0/20')).toBeInTheDocument()
     expect(screen.queryByText(/Day \d/)).toBeNull()
   })
 
@@ -142,9 +145,9 @@ describe('BroadcastOverlay - last ball box', () => {
 })
 
 describe('BroadcastOverlay - states without live play', () => {
-  it('shows the pre-match card when no innings has started', () => {
+  it('shows the coin toss and its result once the toss is in, before the match starts', () => {
     render(<BroadcastOverlay state={referenceState({ innings: null, status: 'TossCompleted', lastBall: null, timeline: [] })} />)
-    expect(screen.getByText('Match starts soon')).toBeInTheDocument()
+    expect(screen.getByTestId('toss-coin')).toBeInTheDocument()
     expect(screen.getByText('Australia won the toss and chose to bowl')).toBeInTheDocument()
     expect(screen.queryByTestId('scorebug')).toBeNull()
   })
@@ -152,7 +155,7 @@ describe('BroadcastOverlay - states without live play', () => {
   it('shows innings break, suspended and result cards', () => {
     const { rerender } = render(<BroadcastOverlay state={referenceState({ status: 'InningsBreak' })} />)
     expect(screen.getByText('Innings break')).toBeInTheDocument()
-    expect(screen.queryByText('BATSMAN')).toBeNull()
+    expect(screen.queryByText('BATTING')).toBeNull()
     rerender(<BroadcastOverlay state={referenceState({ status: 'RainDelay' })} />)
     expect(screen.getByText('Play suspended')).toBeInTheDocument()
     rerender(<BroadcastOverlay state={referenceState({ status: 'Completed', resultText: 'Australia won by 10 wickets' })} />)

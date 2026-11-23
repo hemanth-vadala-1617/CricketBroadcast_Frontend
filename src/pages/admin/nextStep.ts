@@ -25,7 +25,7 @@ export function nextStep(m: Pick<MatchSummary, 'status' | 'squadSize' | 'schedul
       return {
         kind: 'setup', overdue,
         label: haveSquads ? 'Record toss' : 'Set up squads',
-        hint: `${overdue ? 'Start time has passed, but the match is not live. ' : ''}${haveSquads ? 'Record the toss, then start the match.' : 'Pick the playing XI and record the toss, then start the match.'}`,
+        hint: `${overdue ? 'Start time has passed, but the match is not live. ' : ''}${haveSquads ? 'Record the toss in the scorer console, then start the match.' : 'Pick the playing XIs, then record the toss in the scorer console.'}`,
       }
     }
     case 'TossCompleted':

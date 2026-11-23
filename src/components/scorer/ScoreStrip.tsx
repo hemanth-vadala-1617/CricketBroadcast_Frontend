@@ -49,7 +49,7 @@ export default function ScoreStrip({ state }: { state: MatchState }) {
         <div className="flex items-center gap-3">
           <TeamBadge team={inn.battingTeam} size={44} />
           <div>
-            <p className="text-sm font-semibold text-slate-500">{inn.battingTeam.name} · {inn.inningsNumber === 1 ? '1st' : inn.inningsNumber === 2 ? '2nd' : `${inn.inningsNumber}th`} innings{inn.isFollowOn ? ' (follow-on)' : ''}</p>
+            <p className="text-sm font-semibold text-slate-500">{inn.battingTeam.name} · {inn.inningsNumber === 1 ? '1st' : inn.inningsNumber === 2 ? '2nd' : inn.inningsNumber === 3 ? '3rd' : `${inn.inningsNumber}th`} innings{inn.isFollowOn ? ' (follow-on)' : ''}</p>
             <p className="font-mono text-4xl font-bold tabular-nums text-slate-900">{inn.runs}<span className="text-slate-400">/</span>{inn.wickets} <span className="text-lg font-semibold text-slate-500">({inn.overs} ov)</span></p>
           </div>
         </div>

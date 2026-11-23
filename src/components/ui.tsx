@@ -26,7 +26,7 @@ export function Button({ variant = 'primary', size = 'md', loading, className, c
       type="button"
       {...rest}
       disabled={disabled || loading}
-      className={cn('inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50', variants[variant], sizes[size], className)}
+      className={cn(`ui-btn ui-btn-${variant} ui-btn-${size}`, 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50', variants[variant], sizes[size], className)}
     >
       {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {children}
@@ -35,7 +35,7 @@ export function Button({ variant = 'primary', size = 'md', loading, className, c
 }
 
 // ---------- form fields ----------
-const fieldBase = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:bg-slate-100'
+const fieldBase = 'ui-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:bg-slate-100'
 
 export function Field({ label, error, hint, children, className }: { label: string; error?: string; hint?: string; children: (id: string) => ReactNode; className?: string }) {
   const id = useId()
@@ -110,7 +110,7 @@ export function SearchBox({ value, onChange, placeholder = 'Search…', classNam
 
 /** Container for filters. Children order is the caller's job: SearchBox, selects, Clear, then actions. */
 export function FilterBar({ children }: { children: ReactNode }) {
-  return <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">{children}</div>
+  return <div className="ui-filterbar mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">{children}</div>
 }
 
 // "#0F6B4F", "0f6b4f", "#fa0" (short form) -> "#0f6b4f"; null when it is not a colour code.
@@ -209,15 +209,15 @@ export function ImageUpload({ label, value, onChange, hint, preset = 'logo' }: {
 
 // ---------- layout ----------
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)} {...rest}>{children}</div>
+  return <div className={cn('ui-card rounded-xl border border-slate-200 bg-white shadow-sm', className)} {...rest}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div className="ui-page-header mb-6 flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="ui-page-title text-2xl font-bold text-slate-900">{title}</h1>
+        {subtitle && <p className="ui-page-sub mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -256,7 +256,7 @@ const tones = {
   purple: 'bg-purple-100 text-purple-800 border-purple-200',
 }
 export function Badge({ tone = 'gray', children, className }: { tone?: keyof typeof tones; children: ReactNode; className?: string }) {
-  return <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>
+  return <span className={cn('ui-badge inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>
 }
 
 const statusTone: Record<MatchStatus, keyof typeof tones> = {
@@ -309,14 +309,14 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
   if (!open) return null
   const width = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size]
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:p-8" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={cn('w-full rounded-xl bg-white shadow-xl outline-none', width)}>
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+    <div className="ui-backdrop fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:p-8" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={cn('ui-modal w-full rounded-xl bg-white shadow-xl outline-none', width)}>
+        <div className="ui-modal-head flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
           <h2 className="min-w-0 break-words text-lg font-bold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-slate-500 hover:bg-slate-100"><X className="size-5" /></button>
         </div>
         <div className="px-4 py-4 sm:px-5">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:px-5">{footer}</div>}
+        {footer && <div className="ui-modal-foot flex flex-wrap justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:px-5">{footer}</div>}
       </div>
     </div>
   )
@@ -366,9 +366,9 @@ export function Table({ head, children }: { head: ReactNode; children: ReactNode
     }))
   })
   return (
-    <div className="overflow-x-auto">
+    <div className="ui-table overflow-x-auto">
       <table ref={table} className="stack-table w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">{head}</thead>
+        <thead className="ui-thead border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">{head}</thead>
         <tbody className="divide-y divide-slate-100">{children}</tbody>
       </table>
     </div>
@@ -384,14 +384,18 @@ export interface ActionMenuItem {
   onSelect?: () => void
   danger?: boolean
   hidden?: boolean
+  /** A short line under the label (used by the header "Create" menus). */
+  hint?: string
 }
 
 const MENU_ITEM_H = 40
+const MENU_HINT_H = 18
 const MENU_PAD = 8
 
 // One menu for every list row (View / Edit / Delete ...). The popup is portalled to <body> with fixed
 // positioning, so a table's overflow-x-auto can never clip it, and it flips upward near the screen bottom.
-export function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
+// With `trigger` it is a labelled button instead of the three dots (e.g. "+ Create ▾" in a page header).
+export function ActionMenu({ label, items, trigger }: { label: string; items: ActionMenuItem[]; trigger?: ReactNode }) {
   const visible = items.filter((i) => !i.hidden)
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState<{ right: number; top?: number; bottom?: number } | null>(null)
@@ -408,7 +412,7 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
     if (open) return close(true)
     const rect = button.current?.getBoundingClientRect()
     if (!rect) return
-    const height = count * MENU_ITEM_H + MENU_PAD
+    const height = count * MENU_ITEM_H + visible.filter((i) => i.hint).length * MENU_HINT_H + MENU_PAD
     const flip = window.innerHeight - rect.bottom < height + 8 && rect.top > height + 8
     const right = Math.max(8, window.innerWidth - rect.right)
     setPlace(flip ? { right, bottom: window.innerHeight - rect.top + 4 } : { right, top: rect.bottom + 4 })
@@ -458,17 +462,19 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
   return (
     <>
       <button
-        ref={button} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={toggle}
+        ref={button} type="button" aria-label={trigger ? undefined : label} aria-haspopup="menu" aria-expanded={open} onClick={toggle}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle() } }}
-        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className={trigger
+          ? cn('inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2', variants.primary)
+          : 'rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'}
       >
-        <MoreVertical className="size-5" aria-hidden />
+        {trigger ?? <MoreVertical className="size-5" aria-hidden />}
       </button>
       {open && place && createPortal(
         <div
           ref={menu} role="menu" aria-label={label} onKeyDown={onMenuKey}
           style={{ position: 'fixed', right: place.right, top: place.top, bottom: place.bottom }}
-          className="z-[70] min-w-40 rounded-lg border border-slate-200 bg-white py-1 shadow-xl"
+          className="ui-menu z-[70] min-w-40 rounded-lg border border-slate-200 bg-white py-1 shadow-xl"
         >
           {visible.map((item) => (
             <button
@@ -476,7 +482,10 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
               onClick={() => { close(true); item.onSelect?.() }}
               className={cn('flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium outline-none hover:bg-slate-100 focus:bg-slate-100', item.danger ? 'text-red-600' : 'text-slate-700')}
             >
-              {item.icon}{item.label}
+              {item.icon}
+              {item.hint
+                ? <span className="flex flex-col"><span>{item.label}</span><span className="text-xs font-normal text-slate-500">{item.hint}</span></span>
+                : item.label}
             </button>
           ))}
         </div>,

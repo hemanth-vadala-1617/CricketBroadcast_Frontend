@@ -6,6 +6,9 @@ const KEY = 'cs.auth.v1'
 
 interface Persisted { token: string; refreshToken: string; user: AuthUser }
 
+/** The session as saved by ANY window of this app (the newest one wins: a refresh in one window rotates the tokens for all). */
+export function readStoredSession(): Persisted | null { return load() }
+
 function load(): Persisted | null {
   try {
     const raw = localStorage.getItem(KEY)
@@ -21,6 +24,8 @@ interface AuthState {
   refreshToken: string | null
   user: AuthUser | null
   setSession: (r: AuthResponse) => void
+  /** Takes over a session another window saved (or its sign-out, when null) without calling the server. */
+  adopt: (p: Persisted | null) => void
   login: (email: string, password: string) => Promise<void>
   logout: () => void
   hasRole: (...roles: Role[]) => boolean
@@ -38,6 +43,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     save({ token: r.token, refreshToken: r.refreshToken, user })
     set({ token: r.token, refreshToken: r.refreshToken, user })
   },
+
+  adopt: (p) => set(p ? { token: p.token, refreshToken: p.refreshToken, user: p.user } : { token: null, refreshToken: null, user: null }),
 
   login: async (email, password) => {
     let res: Response
@@ -68,6 +75,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return !!user && roles.some((r) => user.roles.includes(r))
   },
 }))
+
+// Several windows share one sign-in (e.g. the scorer console in one window and a second console or the producer in another).
+// The server issues a NEW refresh token on every refresh and revokes the old one, so each window must pick up the tokens
+// another window just saved; otherwise its next refresh uses a revoked token and it signs itself out.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY && e.key !== null) return
+    const p = load()
+    if (p?.token === useAuthStore.getState().token) return
+    useAuthStore.getState().adopt(p)
+  })
+}
 
 export const STAFF: Role[] = ['SuperAdmin', 'Admin', 'Scorer', 'Producer']
 export const ADMIN: Role[] = ['SuperAdmin', 'Admin']

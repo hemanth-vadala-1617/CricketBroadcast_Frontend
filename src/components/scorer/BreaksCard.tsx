@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Timer } from 'lucide-react'
 import type { MatchBreak } from '../../lib/types'
-import { Button, Card, Input } from '../ui'
+import { Button, Input } from '../ui'
 import { useBreakSeconds } from '../overlay/BreakCard'
 import { breakOptions, clockFor } from '../overlay/breaks'
+import { Panel } from './Panel'
 
 /**
  * Stoppages: strategic timeout, drinks, injury, rain, bad light, wet outfield (and lunch, tea, stumps in a Test).
@@ -20,18 +21,19 @@ export default function BreaksCard({ isTest, current, canStart, busy, onStart, o
 
   if (current) {
     const clock = clockFor(current, seconds)
+    // folded, the heading still shows which break and its clock
     return (
-      <Card className="border-amber-300 bg-amber-50 p-4" data-testid="breaks-card">
-        <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-900"><Timer className="size-4" aria-hidden />On a break</h3>
+      <Panel id="breaks" title="On a break" icon={<Timer className="size-4" aria-hidden />} testId="breaks-card"
+        className="border-amber-300 bg-amber-50" titleClassName="font-bold text-amber-900"
+        badge={<span className="whitespace-nowrap normal-case tracking-normal">{current.label} · {clock.text}</span>}>
         <p role="status" className="mb-3 text-sm font-semibold text-amber-900">{current.label} · {clock.text} {clock.label.toLowerCase()}</p>
         <Button variant="success" className="w-full" disabled={busy} onClick={onResume}>Resume play</Button>
-      </Card>
+      </Panel>
     )
   }
   if (!canStart) return null
   return (
-    <Card className="p-4" data-testid="breaks-card">
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Breaks</h3>
+    <Panel id="breaks" title="Breaks" testId="breaks-card">
       <p className="mb-3 text-xs text-slate-500">Starts the break card with a clock on the overlay and locks scoring until you resume.</p>
       <div className="mb-3 flex flex-wrap gap-2">
         {breakOptions(isTest).map((o) => (
@@ -46,6 +48,6 @@ export default function BreaksCard({ isTest, current, canStart, busy, onStart, o
         <Input aria-label="Break length in minutes" type="number" inputMode="numeric" min={0} max={600} placeholder="usual" className="w-24" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
       </label>
       {!valid && <p role="alert" className="mt-2 text-xs text-red-600">Enter 0 to 600 minutes, or leave it empty for the usual length.</p>}
-    </Card>
+    </Panel>
   )
 }

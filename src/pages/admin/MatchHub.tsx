@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, Copy, Circle } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Circle, Eye, EyeOff } from 'lucide-react'
 import { Badge, Button, Card, ErrorState, Spinner, StatusBadge, TeamBadge } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
-import { overlayUrl, publicUrl } from '../../lib/overlayUrl'
+import { overlayUrl } from '../../lib/overlayUrl'
 import { useLiveMatch } from '../../hooks/useLiveMatch'
 import { useMatch } from '../../hooks/queries'
 import { toast } from '../../store/useToast'
@@ -32,17 +32,27 @@ function Flag({ ok, children }: { ok: boolean; children: ReactNode }) {
   return <li className="flex items-center gap-2">{ok ? <Check className="size-3.5 text-emerald-600" aria-hidden /> : <Circle className="size-3.5 text-slate-300" aria-hidden />}<span className={ok ? 'text-slate-800' : ''}>{children}</span></li>
 }
 
-function CopyField({ value }: { value: string }) {
+/**
+ * An address to paste elsewhere (OBS, viewers). Shown as dots so it does not appear on a shared screen or a stream; Copy always copies
+ * the real address, and the eye button shows it when needed.
+ */
+export function CopyField({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false)
+  const [shown, setShown] = useState(false)
   async function copy() {
     try {
       await navigator.clipboard.writeText(value)
       setCopied(true); setTimeout(() => setCopied(false), 2000)
-    } catch { toast.error('Could not copy. Select the address and press Ctrl+C.') }
+    } catch { toast.error('Could not copy. Press the eye button to show the address, then select it and press Ctrl+C.') }
   }
   return (
     <div className="flex items-center gap-2">
-      <input readOnly aria-label="Overlay address" value={value} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800" />
+      <input readOnly aria-label={label} type={shown ? 'text' : 'password'} value={value} autoComplete="off" onFocus={(e) => e.currentTarget.select()}
+        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800" />
+      <Button size="sm" variant="ghost" aria-label={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} aria-pressed={shown}
+        title={shown ? 'Hide the address' : 'Show the address'} onClick={() => setShown((s) => !s)}>
+        {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+      </Button>
       <Button size="sm" variant="secondary" onClick={() => void copy()}><Copy className="size-4" aria-hidden />{copied ? 'Copied' : 'Copy'}</Button>
     </div>
   )
@@ -89,18 +99,18 @@ export default function MatchHub() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Step n={1} title="Squads & toss" done={started || m.status === 'TossCompleted'}>
+        <Step n={1} title="Squads" done={started || m.status === 'TossCompleted'}>
           <ul className="mb-3 space-y-1">
             <Flag ok={m.squadSize >= 4}>Playing XIs picked ({m.squadSize} players)</Flag>
             <Flag ok={!!m.tossWinnerTeamId}>Toss recorded{m.tossDecision ? ` (chose to ${m.tossDecision.toLowerCase()})` : ''}</Flag>
             <Flag ok={started}>Match started</Flag>
           </ul>
-          {a && !started && <p className="mb-3 text-xs">{a.canRecordToss ? 'Squads are ready: you can record the toss.' : a.canStartMatch ? 'Toss done: start the match.' : 'Pick both playing XIs first.'}</p>}
-          <LinkButton to={`/admin/matches/${m.id}/setup`}>{started ? 'View squads' : 'Set up squads & toss'}</LinkButton>
+          {a && !started && <p className="mb-3 text-xs">{a.canRecordToss ? 'Squads are ready: record the toss in the scorer console.' : a.canStartMatch ? 'Toss done: start the match from the scorer console.' : 'Pick both playing XIs first.'}</p>}
+          <LinkButton to={`/admin/matches/${m.id}/setup`}>{started ? 'View squads' : 'Set up squads'}</LinkButton>
         </Step>
 
         <Step n={2} title="Score the match" done={m.status === 'Completed'}>
-          <p className="mb-3">Ball-by-ball scoring console for the scorer. {started ? '' : 'Available once the match has started.'}</p>
+          <p className="mb-3">Ball-by-ball scoring console for the scorer. {started ? '' : 'The toss and the start of the match are done here too.'}</p>
           {a?.awaitingNewBatter && <Badge tone="amber" className="mb-3">New batter needed</Badge>}
           {a?.awaitingNewBowler && <Badge tone="amber" className="mb-3">New bowler needed</Badge>}
           <div><LinkButton to={`/scorer/${m.id}`}>Open scorer console</LinkButton></div>
@@ -112,7 +122,7 @@ export default function MatchHub() {
         </Step>
 
         <Step n={4} title="OBS overlay">
-          <CopyField value={overlayUrl(m.id)} />
+          <CopyField value={overlayUrl(m.id)} label="Overlay address" />
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs">
             <li>In OBS add a <strong>Browser</strong> source and paste this address.</li>
             <li>Set <strong>Width 1920</strong> and <strong>Height 1080</strong>. Leave Custom CSS empty.</li>
@@ -120,12 +130,6 @@ export default function MatchHub() {
             <li>Place your video underneath. The overlay background is transparent.</li>
           </ol>
           <a href={overlayUrl(m.id)} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-semibold text-brand hover:underline">Open the overlay in a new tab</a>
-        </Step>
-
-        <Step n={5} title="Public page">
-          <p className="mb-2">Viewers can follow the score here.</p>
-          <CopyField value={publicUrl(m.id)} />
-          <Link to={`/match/${m.id}`} className="mt-3 inline-block text-xs font-semibold text-brand hover:underline">Open the public page</Link>
         </Step>
       </div>
     </>
