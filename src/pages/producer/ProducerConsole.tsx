@@ -66,8 +66,9 @@ export default function ProducerConsole() {
     setProb({ ...state.winProbability })
   }, [state])
 
+  useEffect(() => { document.title = state ? `Producer · ${state.title}` : 'Producer · Cricket Stream' }, [state?.title]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!matchId) return null
-  if (!state) return <div className="p-8"><Spinner label="Connecting to the match…" /></div>
+  if (!state) return <Spinner screen label="Connecting to the match…" />
 
   async function run<T extends MatchState>(id: string, call: () => Promise<T>, ok: string) {
     setBusy(id)
@@ -111,11 +112,11 @@ export default function ProducerConsole() {
   )
 
   return (
-    <div className="min-h-full bg-slate-100 p-4 sm:p-6">
+    <div className="min-h-full bg-[#f3f5fa] p-4 sm:p-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link to={`/admin/matches/${matchId}`} className="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"><ArrowLeft className="size-4" aria-hidden />Match control</Link>
+            <Link to={`/admin/matches/${matchId}`} className="mb-1 inline-flex min-h-6 items-center gap-1 text-sm font-semibold text-brand hover:underline"><ArrowLeft className="size-4" aria-hidden />Match control</Link>
             <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900"><Radio className="size-6 text-brand" aria-hidden />Producer console</h1>
             <p className="text-sm text-slate-500">{state.title}</p>
           </div>

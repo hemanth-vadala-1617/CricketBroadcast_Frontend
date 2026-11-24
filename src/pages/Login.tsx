@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Radio } from 'lucide-react'
+import { BRANDING } from '../lib/branding'
 import { useAuthStore } from '../store/useAuthStore'
 import { Button, Field, Input } from '../components/ui'
 import ThemeToggle from '../components/ThemeToggle'
@@ -29,12 +29,15 @@ export default function Login() {
   }
 
   return (
-    <div className="relative grid min-h-full place-items-center bg-slate-900 p-4">
+    <div className="login-page relative grid min-h-full place-items-center p-4">
       <div className="absolute right-4 top-4"><ThemeToggle onDark /></div>
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl" aria-label="Sign in">
-        <div className="mb-6 flex items-center gap-2 text-slate-900">
-          <Radio className="size-7 text-brand" aria-hidden />
-          <span className="font-display text-2xl font-semibold tracking-wide">CRICKET STREAM</span>
+        <div className="mb-6 flex items-center gap-3">
+          <img src={BRANDING.logoUrl} alt="" className="size-14 rounded-full object-cover ring-2 ring-[#f5c542]" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-2xl font-semibold tracking-wider text-[#0c1838]">CRICKET STREAM</span>
+            <span className="mt-1 text-[11px] font-semibold tracking-[.3em] text-[#b8890b]">{BRANDING.channelName.toUpperCase()}</span>
+          </span>
         </div>
         <div className="flex flex-col gap-4">
           <Field label="Email">{(id) => <Input id={id} type="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>

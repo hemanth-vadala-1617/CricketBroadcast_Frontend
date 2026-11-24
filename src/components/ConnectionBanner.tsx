@@ -11,7 +11,7 @@ export default function ConnectionBanner({ status, className }: { status: LiveSt
   const offline = status === 'offline'
   return (
     <div role="alert" data-testid="connection-banner" data-status={status}
-      className={cn('flex basis-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-white', offline ? 'bg-red-600' : 'bg-amber-500', className)}>
+      className={cn('flex basis-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-white', offline ? 'bg-red-600' : 'bg-amber-700', className)}>
       {offline ? <WifiOff className="size-5 shrink-0" aria-hidden /> : <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden />}
       <span className="min-w-0">
         {offline

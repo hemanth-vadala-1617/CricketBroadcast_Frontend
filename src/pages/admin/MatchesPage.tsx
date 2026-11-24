@@ -142,7 +142,8 @@ export default function MatchesPage() {
 
   return (
     <>
-      <PageHeader title="Matches" subtitle="A match goes Live when you set up the squads, record the toss and press Start. The scheduled time is only the plan." />
+      <PageHeader title="Matches" subtitle="A match goes Live when you set up the squads, record the toss and press Start. The scheduled time is only the plan."
+        actions={isAdmin ? <Button onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />Schedule match</Button> : undefined} />
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Search matches or teams…" />
         <Select aria-label="Filter by status" className="w-44" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -155,7 +156,6 @@ export default function MatchesPage() {
         </Select>
         {filtered && <Button variant="ghost" onClick={() => { setSearch(''); setStatus(''); setTournamentId('') }}>Clear filters</Button>}
         {isAdmin && <Button variant="secondary" onClick={() => setImporting(true)}><CloudDownload className="size-4" aria-hidden />Import from feed</Button>}
-        {isAdmin && <Button onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />Schedule match</Button>}
       </FilterBar>
       <ListCard loading={matches.isLoading} error={matches.error ? errorMessage(matches.error) : null} onRetry={() => void matches.refetch()}
         isEmpty={rows.length === 0} emptyTitle={filtered ? 'No matches match these filters.' : 'No matches yet.'}

@@ -14,7 +14,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done?: b
   return (
     <Card className="p-5">
       <div className="mb-2 flex items-center gap-3">
-        <span className={cn('grid size-7 place-items-center rounded-full text-sm font-bold', done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700')}>
+        <span className={cn('grid size-7 place-items-center rounded-full text-sm font-bold', done ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700')}>
           {done ? <Check className="size-4" aria-label="Done" /> : n}
         </span>
         <h2 className="font-bold text-slate-900">{title}</h2>
@@ -69,7 +69,7 @@ export default function MatchHub() {
   const match = useMatch(matchId)
   const { state, status } = useLiveMatch(matchId)
 
-  if (match.isLoading) return <Spinner />
+  if (match.isLoading) return <Spinner page />
   if (match.error || !match.data) return <ErrorState message={match.error ? errorMessage(match.error) : 'Match not found.'} onRetry={() => void match.refetch()} />
   const m = match.data
   const a = state?.actions

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ChangeEvent, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { BRANDING } from '../lib/branding'
 import { createPortal } from 'react-dom'
 import { Loader2, MoreVertical, Search, Upload, X } from 'lucide-react'
 import { cn, assetUrl, caretAfterDigits, contrastText, formatIndianNumber, initials, parseWholeNumber } from '../lib/utils'
@@ -15,8 +16,8 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50',
   danger: 'bg-red-600 text-white hover:bg-red-700',
   ghost: 'text-slate-600 hover:bg-slate-100',
-  success: 'bg-emerald-600 text-white hover:bg-emerald-700',
-  warning: 'bg-amber-500 text-white hover:bg-amber-600',
+  success: 'bg-emerald-700 text-white hover:bg-emerald-800',
+  warning: 'bg-amber-700 text-white hover:bg-amber-800',
 }
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { variant?: Variant; size?: 'sm' | 'md' | 'lg'; loading?: boolean }
 export function Button({ variant = 'primary', size = 'md', loading, className, children, disabled, ...rest }: ButtonProps) {
@@ -214,18 +215,31 @@ export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivEle
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="ui-page-header mb-6 flex flex-wrap items-start justify-between gap-3">
-      <div>
+    <div className="ui-page-header mb-6 flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
         <h1 className="ui-page-title text-2xl font-bold text-slate-900">{title}</h1>
         {subtitle && <p className="ui-page-sub mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
     </div>
   )
 }
 
-export function Spinner({ label = 'Loading…' }: { label?: string }) {
-  return <div role="status" className="flex items-center justify-center gap-2 p-10 text-sm text-slate-500"><Loader2 className="size-4 animate-spin" aria-hidden />{label}</div>
+/** Loading: the channel logo stands still inside a gold radar ring that sweeps round it. */
+/** `screen`: centred in the whole window; `page`: centred in the page area; neither: inline (cards, modals). */
+export function Spinner({ label = 'Loading…', screen, page }: { label?: string; screen?: boolean; page?: boolean }) {
+  const ring = 'radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px))'
+  return (
+    <div role="status" className={cn('flex flex-col items-center justify-center gap-3 p-10 text-sm text-slate-600', screen && 'min-h-dvh', page && 'min-h-[calc(100dvh-14rem)]')}>
+      <div className="relative size-20">
+        <span aria-hidden className="absolute inset-0 rounded-full border-2 border-[#f5c542]/25" />
+        <span aria-hidden className="absolute inset-0 animate-spin rounded-full"
+          style={{ animationDuration: '1.4s', background: 'conic-gradient(from 0deg, transparent 0 55%, rgba(245,197,66,.15) 70%, #f5c542 100%)', WebkitMask: ring, mask: ring }} />
+        <img src={BRANDING.logoUrl} alt="" aria-hidden className="absolute inset-2.5 size-[60px] rounded-full object-cover shadow-md" />
+      </div>
+      {label}
+    </div>
+  )
 }
 
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {

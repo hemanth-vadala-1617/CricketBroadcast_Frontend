@@ -4,8 +4,9 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Oswald", "Bebas Neue", "Arial Narrow", Impact, sans-serif;
   --color-ink: #0f172a;
-  --color-brand: #0f6b4f;
-  --color-brand-dark: #0a4d38;
+  --color-brand: #14295f;
+  --color-brand-dark: #0c1838;
+  --color-gold: #f5c542;
 }
 
 html, body, #root { height: 100%; }
@@ -75,46 +76,46 @@ html.dark { color-scheme: dark; }
    big rounded frame, pill buttons with a near-black primary, soft hairline borders, large rounded cards. The scorer / producer consoles,
    the public pages and the overlay keep their own look. The shared components carry ui-* marker classes for these rules; these rules are
    not in a Tailwind layer, so they win over the utilities, and each has a dark counterpart (html.dark.admin-look). */
-html.admin-look body { background: #eceef1; }
-html.dark.admin-look body { background: #05080f; }
+html.admin-look body { background: #f3f5fa; }
+html.dark.admin-look body { background: #0b1226; }
 /* the big rounded frame the pages sit in (layouts/AppShell.tsx) */
-.admin-look .admin-frame { border-color: #e4e6ea; }
-html.dark.admin-look .admin-frame { background-color: #0c1220; border-color: #1a2436; }
+.admin-look .admin-frame { border-color: #e1e6f0; background-color: #f3f5fa; }
+html.dark.admin-look .admin-frame { background-color: #0b1226; border-color: #1a2440; }
 
 /* boxes drawn by hand on the admin pages (player rows, folder headers, step cards...) follow along: rounder, softer lines */
 .admin-look .rounded-lg { border-radius: 12px; }
 .admin-look .rounded-xl { border-radius: 18px; }
-.admin-look .border-slate-200 { border-color: #e7e8eb; }
+.admin-look .border-slate-200 { border-color: #e1e6f0; }
 html.dark.admin-look .border-slate-200 { border-color: #1f2a3d; }
 .admin-look .shadow-sm { box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
 
-.admin-look .ui-card { border-radius: 20px; border-color: #e7e8eb; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.admin-look .ui-card { border-radius: 20px; border-color: #e1e6f0; background-color: #fff; box-shadow: 0 1px 3px rgba(12, 24, 56, .06); }
 html.dark.admin-look .ui-card { border-color: #1f2a3d; background-color: #0f1626; }
 
 .admin-look .ui-btn { border-radius: 9999px; }
 .admin-look .ui-btn-md { padding: .55rem 1.1rem; }
-.admin-look .ui-btn-primary { background-color: #111318; color: #fff; }
-.admin-look .ui-btn-primary:hover { background-color: #2b2e36; }
-.admin-look .ui-btn-primary:focus-visible { outline-color: #111318; }
-html.dark.admin-look .ui-btn-primary { background-color: #f1f5f9; color: #0b1220; }
-html.dark.admin-look .ui-btn-primary:hover { background-color: #ffffff; }
-html.dark.admin-look .ui-btn-primary:focus-visible { outline-color: #f1f5f9; }
-.admin-look .ui-btn-secondary { border-color: #e2e4e8; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+.admin-look .ui-btn-primary { background-color: #f5c542; color: #0c1838; font-weight: 700; box-shadow: 0 2px 8px rgba(245, 197, 66, .35); }
+.admin-look .ui-btn-primary:hover { background-color: #ffd75e; }
+.admin-look .ui-btn-primary:focus-visible { outline-color: #0c1838; }
+html.dark.admin-look .ui-btn-primary { background-color: #f5c542; color: #0c1838; }
+html.dark.admin-look .ui-btn-primary:hover { background-color: #ffd75e; }
+html.dark.admin-look .ui-btn-primary:focus-visible { outline-color: #f5c542; }
+.admin-look .ui-btn-secondary { border-color: #d9dfec; color: #14295f; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
 html.dark.admin-look .ui-btn-secondary { border-color: #263248; background-color: #121a2b; color: #e2e8f0; }
 html.dark.admin-look .ui-btn-secondary:hover { background-color: #18223a; }
 
-.admin-look .ui-field { border-radius: 12px; border-color: #e2e4e8; box-shadow: none; }
-.admin-look .ui-field:focus { border-color: #111318; box-shadow: 0 0 0 3px rgba(17, 19, 24, .08); }
+.admin-look .ui-field { border-radius: 12px; border-color: #7b869d; box-shadow: none; }
+.admin-look .ui-field:focus { border-color: #14295f; outline: 2px solid #14295f; outline-offset: 1px; box-shadow: 0 0 0 4px rgba(245, 197, 66, .55); }
 html.dark.admin-look .ui-field { border-color: #263248; background-color: #0b1220; }
 html.dark.admin-look .ui-field:focus { border-color: #cbd5e1; box-shadow: 0 0 0 3px rgba(203, 213, 225, .12); }
 
-.admin-look .ui-filterbar { border-radius: 18px; border-color: #e7e8eb; box-shadow: none; background-color: #f6f7f9; }
+.admin-look .ui-filterbar { border-radius: 18px; border-color: #e1e6f0; box-shadow: none; background-color: #fff; }
 html.dark.admin-look .ui-filterbar { border-color: #1f2a3d; background-color: #0f1626; }
 
 .admin-look .ui-page-header { margin-bottom: 1.75rem; }
-.admin-look .ui-page-title { font-size: 2.25rem; line-height: 2.6rem; font-weight: 600; letter-spacing: -.025em; color: #111318; }
+.admin-look .ui-page-title { font-size: 2.25rem; line-height: 2.6rem; font-weight: 600; letter-spacing: -.025em; color: #0c1838; }
 html.dark.admin-look .ui-page-title { color: #f8fafc; }
-.admin-look .ui-page-sub { margin-top: .35rem; font-size: .9rem; color: #6b7280; }
+.admin-look .ui-page-sub { margin-top: .35rem; font-size: .9rem; color: #566178; }
 html.dark.admin-look .ui-page-sub { color: #94a3b8; }
 
 .admin-look .ui-badge { border-color: transparent; }
@@ -125,7 +126,7 @@ html.dark.admin-look .ui-page-sub { color: #94a3b8; }
 html.dark.admin-look .ui-modal { background-color: #0f1626; }
 html.dark.admin-look .ui-modal-head, html.dark.admin-look .ui-modal-foot { border-color: #1f2a3d; }
 
-.admin-look .ui-thead { background-color: transparent; border-color: #eef0f2; color: #8b9099; }
+.admin-look .ui-thead { background-color: transparent; border-color: #e6eaf3; color: #6b7691; }
 html.dark.admin-look .ui-thead { border-color: #1f2a3d; color: #7c8aa0; }
 .admin-look .ui-menu { border-radius: 14px; border-color: #e7e8eb; box-shadow: 0 16px 40px rgba(16, 24, 40, .14); }
 html.dark.admin-look .ui-menu { border-color: #263248; background-color: #121a2b; }
@@ -273,3 +274,55 @@ html.overlay-mode, html.overlay-mode body, html.overlay-mode #root { background:
   82% { opacity: 1; transform: scale(1) rotate(0); }
   100% { opacity: 0; transform: scale(1) rotate(0); }
 }
+/* A thin, rounded scrollbar with no arrows (the admin sidebar): a slim grey thumb that darkens on hover. */
+/* Firefox: the standard properties (Chrome would keep its arrow buttons with these, so it gets the ::-webkit rules below instead) */
+@supports not selector(::-webkit-scrollbar) { .thin-scroll { scrollbar-width: thin; scrollbar-color: #a3a8b1 transparent; } html.dark .thin-scroll { scrollbar-color: #3b475c transparent; } }
+.thin-scroll::-webkit-scrollbar { width: 4px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb { background: #a3a8b1; border-radius: 9999px; }
+.thin-scroll::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+.thin-scroll::-webkit-scrollbar-button { display: none; height: 0; }
+html.dark .thin-scroll::-webkit-scrollbar-thumb { background: #3b475c; }
+
+/* Sidebar "Pavilion Night": navy panel, gold accents (same in light and dark mode). */
+.sidebar-navy { background: linear-gradient(180deg, #0c1838, #081028); color: #cbd5e1; }
+.thin-scroll-dark::-webkit-scrollbar-thumb { background: #3a4a78; }
+.thin-scroll-dark::-webkit-scrollbar-thumb:hover { background: #f5c542; }
+@supports not selector(::-webkit-scrollbar) { .thin-scroll-dark { scrollbar-color: #3a4a78 transparent; } }
+
+/* Every scrollbar in the app is thin and rounded, with no arrows. */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: #a3a8b1 transparent; } }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #a3a8b1; border-radius: 9999px; }
+*::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+*::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+*::-webkit-scrollbar-corner { background: transparent; }
+html.dark *::-webkit-scrollbar-thumb { background: #3b475c; }
+
+/* ---------- Pavilion Night across the admin pages ----------
+   Navy and gold, like the sidebar: a thin gold rule under the page heading, gold-ringed badges and a navy top bar. */
+.admin-look .ui-page-title::after { content: ""; display: block; width: 44px; height: 4px; margin-top: .55rem; border-radius: 9999px; background: #f5c542; }
+.admin-look .admin-topbar { background: #fff; border-bottom: 1px solid #e1e6f0; }
+html.dark.admin-look .admin-topbar { background: #0b1226; border-bottom-color: #1a2440; }
+
+/* sign-in page */
+.login-page { background: radial-gradient(1200px 600px at 20% 0%, #1a2f6b 0%, #0c1838 55%, #081028 100%); }
+.login-page .ui-btn-primary { background-color: #f5c542; color: #0c1838; font-weight: 700; }
+.login-page .ui-btn-primary:hover { background-color: #ffd75e; }
+.login-page .ui-field:focus { border-color: #14295f; box-shadow: 0 0 0 3px rgba(245, 197, 66, .35); }
+
+/* ---------- Accessibility (WCAG 2.2 AA) ---------- */
+/* a visible keyboard focus ring everywhere (2.4.7, 2.4.13): navy on light, gold on the navy sidebar and in dark mode */
+@layer base { :focus-visible { outline: 2px solid #14295f; outline-offset: 2px; } }
+.sidebar-navy :focus-visible, html.dark :focus-visible { outline-color: #f5c542; }
+/* placeholder text must be readable too (1.4.3) */
+.ui-field::placeholder, input::placeholder, textarea::placeholder { color: #596579; opacity: 1; }
+html.dark .ui-field::placeholder, html.dark input::placeholder, html.dark textarea::placeholder { color: #94a3b8; }
+/* "Skip to main content": the first stop for the keyboard (2.4.1) */
+.skip-link { position: absolute; left: .75rem; top: -4rem; z-index: 100; padding: .6rem 1rem; border-radius: 9999px; background: #f5c542; color: #0c1838; font-weight: 700; transition: top .15s; }
+.skip-link:focus { top: .75rem; }
+/* a focused control is never hidden behind the sticky top bar (2.4.11) */
+html { scroll-padding-top: 5rem; }
+/* no spinning, pulsing or sliding for people who ask for less motion (2.3.3 / good practice) */
+@media (prefers-reduced-motion: reduce) { .animate-spin, .animate-pulse, .animate-ping { animation: none !important; } html { scroll-behavior: auto; } }

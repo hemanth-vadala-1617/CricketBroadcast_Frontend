@@ -10,7 +10,7 @@ export function ListCard({ loading, error, onRetry, isEmpty, emptyTitle, emptyHi
 }) {
   return (
     <Card>
-      {loading ? <Spinner />
+      {loading ? <Spinner page />
         : error ? <ErrorState message={error} onRetry={onRetry} />
           : isEmpty ? <EmptyState title={emptyTitle} hint={emptyHint} action={emptyAction} />
             : children}

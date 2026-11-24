@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -34,12 +34,27 @@ describe('admin look', () => {
     expect(document.documentElement.classList.contains('admin-look')).toBe(false)
   })
 
-  it('names every icon of the slim rail, and marks the page you are on', () => {
+  it('lists the pages by name in labelled sections, and marks the page you are on', async () => {
+    localStorage.removeItem('nav.collapsed')
     shell()
     const pages = screen.getByRole('navigation', { name: 'Pages' })
+    for (const section of ['Main', 'Matchday', 'Master', 'Settings']) expect(within(pages).getByRole('button', { name: section })).toBeInTheDocument()
     for (const name of ['Dashboard', 'Matches', 'Tournaments', 'Teams', 'Players', 'Venues', 'Match rules', 'Overlay themes'])
-      expect(pages.querySelector(`a[aria-label="${name}"]`)).not.toBeNull()
-    expect(pages.querySelector('a[aria-label="Dashboard"]')).toHaveAttribute('aria-current', 'page')
+      expect(within(pages).getByRole('link', { name })).toBeInTheDocument()
+    expect(within(pages).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
+    // a section folds away with its chevron, and opens again
+    await userEvent.click(within(pages).getByRole('button', { name: 'Master' }))
+    expect(within(pages).queryByRole('link', { name: 'Teams' })).toBeNull()
+    await userEvent.click(within(pages).getByRole('button', { name: 'Master' }))
+    expect(within(pages).getByRole('link', { name: 'Teams' })).toBeInTheDocument()
+  })
+
+  it('shows the live match on air with a button to its console, and a LIVE count on Matches', async () => {
+    shell()
+    const onAir = await screen.findByTestId('on-air')
+    expect(onAir).toHaveTextContent('On air')
+    expect(within(onAir).getByRole('link', { name: 'Open console' })).toHaveAttribute('href', '/scorer/m1')
+    expect(await screen.findByTitle('1 live')).toHaveTextContent('1 LIVE')
   })
 
   it('opens the search with Ctrl+K and jumps straight to a match', async () => {

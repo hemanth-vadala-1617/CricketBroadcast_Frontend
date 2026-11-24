@@ -36,7 +36,7 @@ export function LineupToggle({ state, onState }: { state: MatchState; onState: (
 
   return (
     <Panel id="lineup" title="Player introduction"
-      badge={onAir ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
+      badge={onAir ? <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
       <p className="mb-3 text-xs text-slate-500">Tap a team to roll out its playing XI, or both teams together. Tap again to hide.</p>
       <div className="flex flex-col gap-2">
         {rows.map((r) => {
@@ -47,7 +47,7 @@ export function LineupToggle({ state, onState }: { state: MatchState; onState: (
               title={r.empty ? r.emptyHint : undefined}
               className={cn(
                 'flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50',
-                on ? 'border-emerald-600 bg-emerald-600 text-white shadow' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
+                on ? 'border-emerald-700 bg-emerald-700 text-white shadow' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
               )}
             >
               <span className="flex min-w-0 items-center gap-2">

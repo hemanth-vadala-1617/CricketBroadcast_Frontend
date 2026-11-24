@@ -59,6 +59,9 @@ export default function ScorerConsole() {
   const openUndo = useCallback(() => setDlg('undo'), [])
   const swap = useCallback(() => { void sc.swapStrike() }, [sc])
 
+  // the tab title names the page (WCAG 2.4.2)
+  useEffect(() => { document.title = state ? `Scoring · ${state.title}` : 'Scoring · Cricket Stream' }, [state?.title]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!state) {
     return <div className="grid min-h-full place-items-center bg-slate-100"><Spinner label={status === 'notfound' ? 'Match not found. Open it from the Matches list.' : status === 'offline' ? 'Cannot reach the server. Check the API is running and the address in the URL. Retrying…' : 'Loading match…'} /></div>
   }
@@ -80,8 +83,8 @@ export default function ScorerConsole() {
   const run = (p: Promise<unknown>, after: () => void = close) => { void p.then(after) }
 
   return (
-    <div className="min-h-full bg-slate-100">
-      <header className="z-30 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-3 py-2 shadow-sm sm:sticky sm:top-0 sm:px-4">
+    <div className="min-h-full bg-[#f3f5fa]">
+      <header className="z-30 flex flex-wrap items-center gap-x-3 gap-y-2 border-b-[3px] border-b-[#f5c542] bg-white px-3 py-2 shadow-sm sm:sticky sm:top-0 sm:px-4">
         {/* on a phone the title gets the whole first line and the buttons wrap onto the next one */}
         <div className="flex min-w-0 basis-full items-center gap-2 sm:basis-0 sm:flex-1">
           <Link to={`/admin/matches/${matchId}`} aria-label="Back to match" className="rounded p-1 text-slate-500 hover:bg-slate-100"><ArrowLeft className="size-5" /></Link>
@@ -116,7 +119,7 @@ export default function ScorerConsole() {
             <div role="status" className="rounded-xl bg-purple-700 p-4 text-center text-lg font-bold text-white">{state.resultText ?? state.status}</div>
           )}
           {paused && (
-            <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-amber-500 p-4 font-bold text-white">
+            <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-amber-700 p-4 font-bold text-white">
               <span>{state.break?.label ?? (state.status === 'RainDelay' ? 'Rain delay' : 'Match paused')}. Scoring is locked.</span>
               <Button variant="secondary" loading={sc.busy} onClick={() => void sc.resume()}>Resume play</Button>
             </div>
@@ -193,7 +196,7 @@ export default function ScorerConsole() {
           {/* Test: today's sessions, and the session summary card on the overlay */}
           {state.isTest && (
             <Panel id="session-summary" title="Session summary" icon={<CalendarClock className="size-4" aria-hidden />}
-              badge={state.graphics.SessionSummary?.isVisible ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
+              badge={state.graphics.SessionSummary?.isVisible ? <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
               <SessionSummaryControl state={state} apply={apply} />
             </Panel>
           )}
@@ -213,7 +216,7 @@ export default function ScorerConsole() {
 
           {/* pop a photo up on the stream without leaving the scoring screen */}
           <Panel id="photo" title="Photo pop-up" icon={<ImageIcon className="size-4" aria-hidden />}
-            badge={state.graphics.Photo?.isVisible ? <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
+            badge={state.graphics.Photo?.isVisible ? <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
             <PhotoPopupControl state={state} apply={apply} compact />
           </Panel>
         </aside>

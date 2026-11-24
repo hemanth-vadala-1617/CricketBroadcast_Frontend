@@ -5,13 +5,13 @@ import type { BallKind, Batter, MatchState } from '../../lib/types'
 const chipClass: Record<BallKind, string> = {
   Dot: 'bg-slate-200 text-slate-700',
   Runs: 'bg-blue-600 text-white',
-  Four: 'bg-emerald-600 text-white',
+  Four: 'bg-emerald-700 text-white',
   Six: 'bg-purple-600 text-white',
   Wicket: 'bg-red-600 text-white',
-  Wide: 'bg-amber-500 text-white',
-  NoBall: 'bg-amber-500 text-white',
-  Bye: 'bg-teal-600 text-white',
-  LegBye: 'bg-teal-600 text-white',
+  Wide: 'bg-amber-700 text-white',
+  NoBall: 'bg-amber-700 text-white',
+  Bye: 'bg-teal-700 text-white',
+  LegBye: 'bg-teal-700 text-white',
 }
 
 export function BallChip({ label, kind, big }: { label: string; kind: BallKind; big?: boolean }) {

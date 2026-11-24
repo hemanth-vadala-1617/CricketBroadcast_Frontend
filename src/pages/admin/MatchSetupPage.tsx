@@ -208,7 +208,7 @@ export default function MatchSetupPage() {
       <h1 className="mb-1 text-2xl font-bold text-slate-900">{match.data ? `${match.data.homeTeamName} vs ${match.data.awayTeamName}` : 'Match setup'}</h1>
       <p className="mb-6 text-sm text-slate-500">Pick the playing XI (up to {MAX_XI}), the bench and the support staff for each side. The toss is recorded in the scorer console.</p>
       {error ? <ErrorState message={errorMessage(error)} onRetry={() => { void match.refetch(); void squads.refetch(); void state.refetch() }} />
-        : !match.data || !squads.data || !state.data ? <Spinner />
+        : !match.data || !squads.data || !state.data ? <Spinner page />
           : <SetupBody match={match.data} squads={squads.data} initialState={state.data} />}
     </>
   )

@@ -45,7 +45,7 @@ export default function App() {
     <BrowserRouter>
       <ThemeApplier />
       <RouteBoundary>
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={<Spinner screen />}>
         <Routes>
           <Route path="/login" element={<Login />} />
           {/* no public pages: the home address goes to the staff dashboard (sign-in first when needed) */}

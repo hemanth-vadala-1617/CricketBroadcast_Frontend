@@ -137,7 +137,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {all.isLoading ? <Spinner /> : all.error ? <ErrorState message={errorMessage(all.error)} onRetry={() => void all.refetch()} /> : (
+      {all.isLoading ? <Spinner page /> : all.error ? <ErrorState message={errorMessage(all.error)} onRetry={() => void all.refetch()} /> : (
         <>
           {cards.length > 0 && (
             <section aria-label="Your matches" className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">

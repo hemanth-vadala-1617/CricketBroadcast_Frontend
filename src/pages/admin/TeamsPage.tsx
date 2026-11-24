@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Eye, Folder, FolderOpen, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Eye, Pencil, Plus, Trash2, Trophy } from 'lucide-react'
 import { ActionMenu, Badge, Button, Checkbox, ColorField, Field, FilterBar, ImageUpload, Input, PageHeader, SearchBox, TeamBadge, Table, Td, Th, Truncate } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import type { Player, Team, TeamInput } from '../../lib/types'
@@ -117,13 +117,12 @@ export default function TeamsPage() {
             <div className="divide-y divide-slate-200" data-testid="team-folders">
               {folders.map((f) => {
                 const open = !closed.has(f.id)
-                const Icon = open ? FolderOpen : Folder
                 return (
                   <section key={f.id} data-testid="team-folder" data-folder={f.name}>
                     <button type="button" aria-expanded={open} onClick={() => toggleFolder(f.id)}
                       className="flex w-full items-center gap-3 bg-slate-50 px-4 py-3 text-left hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand">
                       {open ? <ChevronDown className="size-4 text-slate-500" aria-hidden /> : <ChevronRight className="size-4 text-slate-500" aria-hidden />}
-                      <Icon className="size-5 text-amber-500" aria-hidden />
+                      <Trophy className="size-5 text-brand" aria-hidden />
                       <span className="font-bold text-slate-900">{f.name}</span>
                       {f.subtitle && <span className="text-sm text-slate-500">{f.subtitle}</span>}
                       <span className="ml-auto rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">{f.teams.length} {f.teams.length === 1 ? 'team' : 'teams'}</span>

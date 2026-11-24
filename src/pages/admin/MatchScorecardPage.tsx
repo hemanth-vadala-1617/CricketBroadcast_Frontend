@@ -16,7 +16,7 @@ export default function MatchScorecardPage() {
     return (
       <div>
         <Link to="/admin/matches" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"><ArrowLeft className="size-4" aria-hidden />Matches</Link>
-        <Spinner label={status === 'notfound' ? 'Match not found. Open it from the Matches list.' : 'Loading scorecard…'} />
+        <Spinner page label={status === 'notfound' ? 'Match not found. Open it from the Matches list.' : 'Loading scorecard…'} />
       </div>
     )
   }
