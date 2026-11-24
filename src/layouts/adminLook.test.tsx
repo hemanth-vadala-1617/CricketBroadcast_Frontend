@@ -49,11 +49,8 @@ describe('admin look', () => {
     expect(within(pages).getByRole('link', { name: 'Teams' })).toBeInTheDocument()
   })
 
-  it('shows the live match on air with a button to its console, and a LIVE count on Matches', async () => {
+  it('shows a LIVE count on Matches', async () => {
     shell()
-    const onAir = await screen.findByTestId('on-air')
-    expect(onAir).toHaveTextContent('On air')
-    expect(within(onAir).getByRole('link', { name: 'Open console' })).toHaveAttribute('href', '/scorer/m1')
     expect(await screen.findByTitle('1 live')).toHaveTextContent('1 LIVE')
   })
 

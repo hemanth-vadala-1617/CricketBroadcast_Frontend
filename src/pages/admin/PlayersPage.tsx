@@ -27,7 +27,8 @@ function OptionalNumber({ id, value, onChange, step }: { id: string; value: numb
   return <Input id={id} type="number" inputMode="decimal" min={0} step={step} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
 }
 
-function PlayerModal({ player, defaultTeamId, onClose }: { player: Player | null; defaultTeamId: string; onClose: () => void }) {
+/** Add / edit one player (also used from a team's player list). `defaultTeamId` pre-selects the team of a new player. */
+export function PlayerModal({ player, defaultTeamId, onClose }: { player: Player | null; defaultTeamId: string; onClose: () => void }) {
   const teams = useTeams()
   const [form, setForm] = useState<PlayerInput>(player
     ? { currentTeamId: player.currentTeamId, firstName: player.firstName, lastName: player.lastName, displayName: player.displayName, shortName: player.shortName, photoUrl: player.photoUrl, jerseyNumber: player.jerseyNumber, battingStyle: player.battingStyle, bowlingStyle: player.bowlingStyle, playerRole: player.playerRole, isActive: player.isActive, careerLabel: player.careerLabel, careerMatches: player.careerMatches, careerRuns: player.careerRuns, careerAverage: player.careerAverage, careerStrikeRate: player.careerStrikeRate, careerFifties: player.careerFifties, careerHundreds: player.careerHundreds }

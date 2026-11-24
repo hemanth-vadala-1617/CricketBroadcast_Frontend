@@ -314,7 +314,9 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
     openModals.push(token)
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openModals[openModals.length - 1] === token) onClose() }
     document.addEventListener('keydown', onKey)
-    ref.current?.focus()
+    // preventScroll: focusing the (taller than the window) dialog must not scroll its title out of view
+    ref.current?.focus({ preventScroll: true })
+    if (ref.current?.parentElement) ref.current.parentElement.scrollTop = 0
     return () => {
       document.removeEventListener('keydown', onKey)
       openModals.splice(openModals.indexOf(token), 1)
@@ -322,7 +324,8 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
   }, [open, onClose])
   if (!open) return null
   const width = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size]
-  return (
+  // portalled to <body>: a dialog opened from inside a page (or another dialog) must never be trapped under the sticky top bar or clipped by an animated parent
+  return createPortal(
     <div className="ui-backdrop fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:p-8" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={cn('ui-modal w-full rounded-xl bg-white shadow-xl outline-none', width)}>
         <div className="ui-modal-head flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
@@ -332,7 +335,8 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
         <div className="px-4 py-4 sm:px-5">{children}</div>
         {footer && <div className="ui-modal-foot flex flex-wrap justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:px-5">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

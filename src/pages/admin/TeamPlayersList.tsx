@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, UserMinus, UserPlus, X } from 'lucide-react'
+import { ChevronRight, Pencil, Plus, UserMinus, UserPlus, X } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Avatar, Button, ConfirmDialog, ErrorState, SearchBox, Spinner } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
@@ -8,6 +8,7 @@ import { keys, usePlayers } from '../../hooks/queries'
 import { toast } from '../../store/useToast'
 import { roleName } from './viewInfo'
 import { withTeam } from './teamMembership'
+import { PlayerModal } from './PlayersPage'
 
 /** Moves a player into a team (teamId) or out of every team (null), then refreshes player lists and team counts. */
 function useSetTeam() {
@@ -43,7 +44,7 @@ function AddPlayers({ teamId, teamName, onDone }: { teamId: string; teamName: st
       </div>
       {all.isLoading ? <Spinner />
         : all.error ? <ErrorState message={errorMessage(all.error)} onRetry={() => void all.refetch()} />
-          : candidates.length === 0 ? <p className="p-2 text-sm text-slate-500">{search ? 'No player matches that name.' : 'Every player is already in this team. Create new players on the Players page.'}</p>
+          : candidates.length === 0 ? <p className="p-2 text-sm text-slate-500">{search ? 'No player matches that name.' : 'Every player is already in this team. Use Create player to add a new one.'}</p>
             : (
               <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
                 {candidates.map((p) => (
@@ -76,6 +77,7 @@ export default function TeamPlayersList({ teamId, teamName = 'this team', canMan
   const list = players.data ?? []
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<Player | null>(null)
+  const [editing, setEditing] = useState<Player | 'new' | null>(null)
   const setTeam = useSetTeam()
 
   async function remove() {
@@ -91,12 +93,17 @@ export default function TeamPlayersList({ teamId, teamName = 'this team', canMan
     <section aria-label="Players of this team" data-testid="team-players">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Players{players.data ? ` (${list.length})` : ''}</h4>
-        {canManage && !adding && <Button size="sm" variant="secondary" onClick={() => setAdding(true)}><UserPlus className="size-4" aria-hidden />Add players</Button>}
+        {canManage && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />Create player</Button>
+            {!adding && <Button size="sm" variant="secondary" onClick={() => setAdding(true)}><UserPlus className="size-4" aria-hidden />Add players</Button>}
+          </div>
+        )}
       </div>
       {canManage && adding && <AddPlayers teamId={teamId} teamName={teamName} onDone={() => setAdding(false)} />}
       {players.isLoading ? <Spinner />
         : players.error ? <ErrorState message={errorMessage(players.error)} onRetry={() => void players.refetch()} />
-          : list.length === 0 ? <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">{canManage ? 'No players in this team yet. Use Add players.' : 'No players in this team yet. Add them on the Players page.'}</p>
+          : list.length === 0 ? <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">{canManage ? 'No players in this team yet. Use Create player or Add players.' : 'No players in this team yet. Add them on the Players page.'}</p>
             : (
               <ul className="grid gap-2 sm:grid-cols-2">
                 {list.map((p) => (
@@ -111,6 +118,12 @@ export default function TeamPlayersList({ teamId, teamName = 'this team', canMan
                       <ChevronRight className="size-4 shrink-0 text-slate-400" aria-hidden />
                     </button>
                     {canManage && (
+                      <button type="button" onClick={() => setEditing(p)} aria-label={`Edit ${p.displayName}`} title="Edit player"
+                        className="grid w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand">
+                        <Pencil className="size-4" aria-hidden />
+                      </button>
+                    )}
+                    {canManage && (
                       <button type="button" onClick={() => setRemoving(p)} aria-label={`Remove ${p.displayName} from ${teamName}`} title="Remove from team"
                         className="grid w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:border-red-300 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-brand">
                         <UserMinus className="size-4" aria-hidden />
@@ -120,6 +133,7 @@ export default function TeamPlayersList({ teamId, teamName = 'this team', canMan
                 ))}
               </ul>
             )}
+      {editing && <PlayerModal key={editing === 'new' ? 'new' : editing.id} player={editing === 'new' ? null : editing} defaultTeamId={teamId} onClose={() => setEditing(null)} />}
       <ConfirmDialog open={!!removing} title={`Remove ${removing?.displayName ?? 'player'} from ${teamName}?`} confirmLabel="Remove from team" danger loading={setTeam.isPending}
         message="The player is not deleted: he stays on the Players page and can be added back, or to another team, at any time. Squads of matches already set up are not changed."
         onClose={() => setRemoving(null)} onConfirm={() => void remove()} />

@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, ChevronDown, ChevronUp, Settings, LayoutDashboard, LogOut, MapPin, Menu, Palette, Radio, ScrollText, Search, Trophy, Users, UserSquare, X } from 'lucide-react'
 import { ADMIN, useAuthStore } from '../store/useAuthStore'
-import { useQuery } from '@tanstack/react-query'
-import { api } from '../lib/api'
 import { useMatches } from '../hooks/queries'
-import type { MatchState } from '../lib/types'
 import { BRANDING } from '../lib/branding'
 import { COLLAPSED_KEY, NAV_RESET_EVENT } from '../lib/prefs'
 import ThemeToggle from '../components/ThemeToggle'
@@ -82,30 +79,6 @@ function SideNav({ groups }: { groups: NavGroup[] }) {
   )
 }
 
-/** The match that is on air right now (first live one): its score, and a button straight to its scorer console. Nothing when no match is live. */
-function OnAir() {
-  const live = (useMatches().data ?? []).filter((m) => m.status === 'Live')
-  const m = live[0]
-  const state = useQuery({ queryKey: ['matches', 'state', m?.id], queryFn: () => api.get<MatchState>(`/api/matches/${m!.id}/state`), enabled: !!m, refetchInterval: 15000 }).data
-  if (!m) return null
-  const inn = state?.innings
-  const day = state?.testClock ? ` · Day ${state.testClock.day}` : ''
-  return (
-    <div className="shrink-0 rounded-2xl border border-white/10 bg-white/5 p-3.5" data-testid="on-air">
-      <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[.2em]">
-        <span className="flex items-center gap-2 text-red-400"><span className="size-2 animate-pulse rounded-full bg-red-500" aria-hidden />On air</span>
-        <span className="truncate font-medium normal-case tracking-normal text-slate-400">{(m.seriesLabel ?? state?.series?.matchLabel ?? m.matchFormat)}{day}</span>
-      </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        {inn
-          ? <><span className="font-[Oswald,sans-serif] text-xl font-semibold tracking-wide text-white">{inn.battingTeam.shortName} {inn.runs}/{inn.wickets}</span><span className="text-xs text-slate-400">{inn.overs}</span></>
-          : <span className="font-[Oswald,sans-serif] text-xl font-semibold tracking-wide text-white">{m.homeShortName} v {m.awayShortName}</span>}
-      </div>
-      <Link to={`/scorer/${m.id}`} className="mt-3 block rounded-full bg-[#f5c542] px-3 py-1.5 text-center text-xs font-bold text-[#0c1838] transition hover:bg-[#ffd75e]">Open console</Link>
-    </div>
-  )
-}
-
 /** Signed-in user at the foot of the sidebar: the whole row opens a menu (account settings, theme, sign out). */
 function Account({ onSignOut }: { onSignOut: () => void }) {
   const user = useAuthStore((s) => s.user)
@@ -167,7 +140,6 @@ function DrawerBody({ groups, onSignOut }: { groups: NavGroup[]; onSignOut: () =
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col"><SideNav groups={groups} /></div>
-      <div className="mt-3"><OnAir /></div>
       <div className="mt-3 rounded-2xl bg-white/5 p-3 text-xs text-slate-400">
         <div className="truncate font-semibold text-white">{user?.email}</div>
         <div className="mt-0.5">{user?.roles.join(', ')}</div>
@@ -266,7 +238,6 @@ export default function AppShell() {
       <aside aria-label="Main" className="sidebar-navy hidden h-full w-64 shrink-0 flex-col gap-3 px-3 py-4 md:flex">
         <Link to="/admin" aria-label="Cricket Stream home" className="px-2 pb-2"><Lockup /></Link>
         <SideNav groups={groups} />
-        <OnAir />
         <div className="flex items-center border-t border-white/10 pt-2">
           <Account onSignOut={signOut} />
         </div>
