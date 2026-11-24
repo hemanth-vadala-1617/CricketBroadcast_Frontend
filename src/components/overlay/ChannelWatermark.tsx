@@ -1,13 +1,13 @@
 import type { MatchState } from '../../lib/types'
+import { BRANDING } from '../../lib/branding'
 import { TIMELINE_H, TIMELINE_TOP } from './TimelineBar'
 
 /**
- * YouTube-style "● SUBSCRIBE" tag with the channel name as a soft watermark beside it (the theme's watermark text, e.g. PAVILION ONE),
+ * YouTube-style "● SUBSCRIBE" tag with the channel name as a soft watermark beside it (the theme's watermark text, else PAVILION ONE),
  * top left, just under the over timeline (the new-batter card covers it while it shows). Pop-up panels cover it.
  */
 export function ChannelWatermark({ state }: { state: MatchState }) {
-  const name = state.theme.watermarkText?.trim()
-  if (!name) return null
+  const name = state.theme.watermarkText?.trim() || BRANDING.channelName
   return (
     <div data-testid="channel-watermark" className="font-display" style={{ position: 'absolute', left: 40, top: TIMELINE_TOP + TIMELINE_H + 24, display: 'flex', alignItems: 'center', gap: 16 }}>
       <style>{'@keyframes sub-pulse { 0%, 82%, 100% { transform: scale(1) } 88% { transform: scale(1.08) } 94% { transform: scale(.98) } }'}</style>

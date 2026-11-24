@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { watchAudioLock } from '../../lib/sound'
 import { assetUrl } from '../../lib/utils'
+import { BRANDING } from '../../lib/branding'
 import type { MatchState } from '../../lib/types'
 import { BannerBar } from './BannerBar'
 import { BreakCard } from './BreakCard'
@@ -62,7 +63,7 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
   const inPlay = !!innings && (status === 'Live' || status === 'RainDelay' || status === 'Paused')
   const showScorebug = !!innings && graphics.Scorebug.isVisible
   const showWin = graphics.WinProbability.isVisible && state.winProbability.home + state.winProbability.draw + state.winProbability.away > 0
-  const bg = assetUrl(state.backgroundUrl)
+  const bg = assetUrl(state.backgroundUrl ?? BRANDING.backgroundUrl)
   const [soundLocked, setSoundLocked] = useState(false)
   useEffect(() => watchAudioLock(setSoundLocked), [])
   const { shown: newBatter, held } = useNewBatter(state, inPlay)

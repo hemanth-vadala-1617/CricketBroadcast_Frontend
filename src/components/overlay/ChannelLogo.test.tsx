@@ -21,11 +21,11 @@ describe('channel logo badge', () => {
     expect(logo.previousElementSibling).toBe(screen.getByTestId('live-badge'))
   })
 
-  it('falls back to the theme logo, and leaves LIVE at the end of the row when there is no logo at all', () => {
+  it('falls back to the theme logo, and to the built-in Pavilion One logo when the theme has none', () => {
     const { rerender } = render(<BroadcastOverlay state={withLogo(null, '/uploads/theme-logo.png')} />)
     expect(screen.getByTestId('channel-logo').querySelector('img')?.getAttribute('src')).toMatch(/theme-logo\.png$/)
     rerender(<BroadcastOverlay state={{ ...withLogo(null, null), version: 99 }} />)
-    expect(screen.queryByTestId('channel-logo')).toBeNull()
-    expect(screen.getByTestId('live-row').lastElementChild).toBe(screen.getByTestId('live-badge'))
+    expect(screen.getByTestId('channel-logo').querySelector('img')?.getAttribute('src')).toBe('/branding/pavilion-one-logo.png')
+    expect(screen.getByTestId('live-row').lastElementChild).toBe(screen.getByTestId('channel-logo'))
   })
 })

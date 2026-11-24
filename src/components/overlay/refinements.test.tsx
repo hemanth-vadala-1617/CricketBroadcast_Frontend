@@ -63,8 +63,8 @@ describe('SUBSCRIBE + channel name watermark', () => {
     expect(screen.getByTestId('subscribe-tag')).toHaveTextContent('SUBSCRIBE')
     expect(screen.getByTestId('channel-name')).toHaveTextContent('Pavilion One')
   })
-  it('is not shown without a channel name', () => {
+  it('shows PAVILION ONE when the theme names no channel', () => {
     render(<BroadcastOverlay state={referenceState()} />)
-    expect(screen.queryByTestId('channel-watermark')).toBeNull()
+    expect(screen.getByTestId('channel-name')).toHaveTextContent('Pavilion One')
   })
 })

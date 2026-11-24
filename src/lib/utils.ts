@@ -1,3 +1,4 @@
+import { isBundledAsset } from './branding'
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
@@ -14,7 +15,7 @@ export const API_URL: string = (import.meta.env.VITE_API_URL || (import.meta.env
 /** Uploaded files come back as "/uploads/x.png"; make them loadable from the SPA origin. */
 export function assetUrl(url: string | null | undefined): string | undefined {
   if (!url) return undefined
-  return /^(https?:|data:|blob:)/i.test(url) ? url : `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  return /^(https?:|data:|blob:)/i.test(url) || isBundledAsset(url) ? url : `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
 export function newId(): string {

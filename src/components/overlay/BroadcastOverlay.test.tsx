@@ -168,11 +168,11 @@ describe('BroadcastOverlay - states without live play', () => {
     expect(screen.getByText('NEW BALL DUE')).toBeInTheDocument()
   })
 
-  it('keeps the canvas transparent unless a background is requested', () => {
+  it('keeps the canvas transparent unless a background is requested (then the built-in stadium picture)', () => {
     const { rerender } = render(<BroadcastOverlay state={referenceState()} />)
     expect(screen.getByTestId('overlay-canvas')).toHaveStyle({ background: 'transparent' })
     rerender(<BroadcastOverlay state={referenceState()} showBackground />)
-    expect(screen.getByTestId('overlay-canvas').style.background).toContain('gradient')
+    expect(screen.getByTestId('overlay-canvas').style.background).toContain('/branding/stadium-background.jpg')
   })
 })
 

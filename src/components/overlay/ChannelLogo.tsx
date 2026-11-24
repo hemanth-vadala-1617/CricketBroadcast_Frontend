@@ -1,18 +1,18 @@
 import type { MatchState } from '../../lib/types'
 import { assetUrl } from '../../lib/utils'
+import { BRANDING } from '../../lib/branding'
 
 /** The channel's round logo badge, at the right end of the LIVE row (LIVE sits just left of it). */
 export const LOGO_SIZE = 60
 
-/** The theme's watermark image (or, failing that, its logo); null when the theme has neither. */
-export function channelLogoUrl(state: MatchState): string | null {
-  return state.theme.watermarkUrl ?? state.theme.logoUrl ?? null
+/** The theme's watermark image (or, failing that, its logo); the channel's own Pavilion One logo when the theme has neither. */
+export function channelLogoUrl(state: MatchState): string {
+  return state.theme.watermarkUrl ?? state.theme.logoUrl ?? BRANDING.logoUrl
 }
 
 /** Your channel's logo as a small round badge (e.g. Pavilion One), shown whenever the theme has one. */
 export function ChannelLogo({ state }: { state: MatchState }) {
   const url = channelLogoUrl(state)
-  if (!url) return null
   return (
     <div data-testid="channel-logo" style={{
       width: LOGO_SIZE, height: LOGO_SIZE, flexShrink: 0,
