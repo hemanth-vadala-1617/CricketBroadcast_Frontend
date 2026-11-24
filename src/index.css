@@ -326,3 +326,57 @@ html.dark .ui-field::placeholder, html.dark input::placeholder, html.dark textar
 html { scroll-padding-top: 5rem; }
 /* no spinning, pulsing or sliding for people who ask for less motion (2.3.3 / good practice) */
 @media (prefers-reduced-motion: reduce) { .animate-spin, .animate-pulse, .animate-ping { animation: none !important; } html { scroll-behavior: auto; } }
+
+/* "Reduce motion" in the account settings does the same as the device setting */
+html.reduce-motion .animate-spin, html.reduce-motion .animate-pulse, html.reduce-motion .animate-ping { animation: none !important; }
+html.reduce-motion .anim-slide-up, html.reduce-motion .anim-slide-down, html.reduce-motion .anim-pop, html.reduce-motion .anim-flash { animation: none; }
+
+/* ---------- Motion ----------
+   Short, calm and mostly transform + opacity: things settle into place (about 200-350 ms, ease-out) instead of bouncing. Staggers use --i.
+   Everything is off for "prefers-reduced-motion" and for the account setting "Reduce motion" (html.reduce-motion). */
+@keyframes fx-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-pop { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fx-drop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes fx-lift { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes fx-slide-left { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes fx-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fx-cell { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes fx-tick { 0% { background-color: rgba(245, 197, 66, .55); } 100% { background-color: rgba(245, 197, 66, 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) { --ease-out: cubic-bezier(.22, .8, .3, 1); }
+  html:not(.reduce-motion) .fx-rise { animation: fx-rise 360ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 12) * 45ms); }
+  html:not(.reduce-motion) .fx-fade { animation: fx-fade 300ms ease-out both; animation-delay: calc(min(var(--i, 0), 12) * 40ms); }
+  html:not(.reduce-motion) .fx-pop { animation: fx-pop 240ms var(--ease-out) both; }
+  html:not(.reduce-motion) .fx-drop { animation: fx-drop 150ms var(--ease-out) both; }
+  html:not(.reduce-motion) .fx-lift { animation: fx-lift 150ms var(--ease-out) both; }
+  html:not(.reduce-motion) .fx-slide-left { animation: fx-slide-left 260ms var(--ease-out) both; }
+  /* bars and meters fill in from the left */
+  html:not(.reduce-motion) .fx-grow { transform-origin: left center; animation: fx-grow 700ms var(--ease-out) both; animation-delay: calc(120ms + min(var(--i, 0), 12) * 60ms); }
+  /* heat-map cells appear in a soft diagonal wave */
+  html:not(.reduce-motion) .fx-cell { animation: fx-cell 380ms var(--ease-out) both; animation-delay: calc(80ms + min(var(--i, 0), 40) * 14ms); }
+  /* a figure that just changed glows gold for a moment */
+  html:not(.reduce-motion) .fx-tick { animation: fx-tick 900ms ease-out both; border-radius: 6px; }
+  /* modals and menus */
+  html:not(.reduce-motion) .ui-backdrop { animation: fx-fade 180ms ease-out both; }
+  html:not(.reduce-motion) .ui-modal { animation: fx-pop 240ms var(--ease-out) both; }
+  html:not(.reduce-motion) .ui-menu { animation: fx-drop 150ms var(--ease-out) both; }
+  /* list rows settle in one after the other (the first dozen) */
+  html:not(.reduce-motion) .ui-table tbody tr { animation: fx-fade 280ms ease-out both; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(2) { animation-delay: 30ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(3) { animation-delay: 60ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(4) { animation-delay: 90ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(5) { animation-delay: 120ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(6) { animation-delay: 150ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(7) { animation-delay: 180ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(8) { animation-delay: 210ms; }
+  html:not(.reduce-motion) .ui-table tbody tr:nth-child(n+9) { animation-delay: 240ms; }
+  /* controls respond to a press */
+  html:not(.reduce-motion) .ui-btn:not(:disabled):active { transform: translateY(1px) scale(.985); }
+}
+/* the sidebar sections fold smoothly (grid rows 0fr <-> 1fr), whatever the motion setting is just snappier */
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 220ms cubic-bezier(.22, .8, .3, 1), opacity 180ms ease-out; }
+.fold[data-open="false"] { grid-template-rows: 0fr; opacity: 0; }
+.fold > div { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .fold { transition: none; } }
+html.reduce-motion .fold { transition: none; }

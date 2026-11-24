@@ -356,7 +356,7 @@ export function Toaster() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
       {items.map((t) => (
-        <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className={cn('pointer-events-auto flex items-start justify-between gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg', tone[t.tone])}>
+        <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className={cn('fx-slide-left pointer-events-auto flex items-start justify-between gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg', tone[t.tone])}>
           <span>{t.message}</span>
           <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="opacity-80 hover:opacity-100"><X className="size-4" /></button>
         </div>

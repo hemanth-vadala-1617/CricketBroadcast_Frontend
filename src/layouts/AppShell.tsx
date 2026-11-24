@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, MapPin, Menu, Palette, Radio, ScrollText, Search, Trophy, Users, UserSquare, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronUp, Settings, LayoutDashboard, LogOut, MapPin, Menu, Palette, Radio, ScrollText, Search, Trophy, Users, UserSquare, X } from 'lucide-react'
 import { ADMIN, useAuthStore } from '../store/useAuthStore'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { useMatches } from '../hooks/queries'
 import type { MatchState } from '../lib/types'
 import { BRANDING } from '../lib/branding'
+import { COLLAPSED_KEY, NAV_RESET_EVENT } from '../lib/prefs'
 import ThemeToggle from '../components/ThemeToggle'
 import { cn, initials } from '../lib/utils'
 import { CommandPalette, type PaletteLink } from './CommandPalette'
@@ -25,7 +26,6 @@ function useGroups(): NavGroup[] {
   ]
 }
 
-const COLLAPSED_KEY = 'nav.collapsed'
 function loadCollapsed(): string[] {
   try { const v: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [] } catch { return [] }
 }
@@ -53,6 +53,11 @@ function SideLink({ link, live }: { link: PaletteLink; live: number }) {
 function SideNav({ groups }: { groups: NavGroup[] }) {
   const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed)
   const live = (useMatches().data ?? []).filter((m) => m.status === 'Live').length
+  useEffect(() => {
+    const reset = () => setCollapsed([])
+    window.addEventListener(NAV_RESET_EVENT, reset)
+    return () => window.removeEventListener(NAV_RESET_EVENT, reset)
+  }, [])
   const toggle = (title: string) => setCollapsed((c) => {
     const next = c.includes(title) ? c.filter((t) => t !== title) : [...c, title]
     try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next)) } catch { /* private window: just not remembered */ }
@@ -69,7 +74,7 @@ function SideNav({ groups }: { groups: NavGroup[] }) {
               className="flex w-full items-center justify-between px-3 pb-1.5 text-xs font-bold uppercase tracking-[.2em] text-[#f5c542]/70 hover:text-[#f5c542]">
               {g.title}<ChevronDown className={cn('size-4 transition', open ? '' : '-rotate-90')} aria-hidden />
             </button>
-            {open && <div id={id} className="flex flex-col gap-1">{g.links.map((l) => <SideLink key={l.to} link={l} live={live} />)}</div>}
+            <div className="fold" data-open={open} aria-hidden={!open} inert={!open}><div id={id} className="flex flex-col gap-1">{g.links.map((l) => <SideLink key={l.to} link={l} live={live} />)}</div></div>
           </div>
         )
       })}
@@ -101,12 +106,12 @@ function OnAir() {
   )
 }
 
-/** Signed-in user: avatar at the bottom of the rail; opens a small card with the e-mail, roles and Sign out. */
+/** Signed-in user at the foot of the sidebar: the whole row opens a menu (account settings, theme, sign out). */
 function Account({ onSignOut }: { onSignOut: () => void }) {
   const user = useAuthStore((s) => s.user)
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
-  // closes on a click anywhere else, and on Escape
+  // closes on a click anywhere else, on Escape, and when you pick a page
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
@@ -116,18 +121,28 @@ function Account({ onSignOut }: { onSignOut: () => void }) {
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
   }, [open])
   return (
-    <div ref={box} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Account" aria-expanded={open}
-        className="grid size-10 place-items-center rounded-full bg-[#f5c542] text-xs font-bold text-[#0c1838] ring-2 ring-white/20">
-        {initials(user?.email?.split('@')[0]?.replace(/[._-]/g, ' ') ?? '?')}
+    <div ref={box} className="relative min-w-0 flex-1">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Account" aria-expanded={open} aria-haspopup="menu"
+        className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-white/10">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f5c542] text-xs font-bold text-[#0c1838] ring-2 ring-white/20">
+          {initials(user?.email?.split('@')[0]?.replace(/[._-]/g, ' ') ?? '?')}
+        </span>
+        <UserLine />
+        <ChevronUp className={cn('ml-auto size-4 shrink-0 text-slate-400 transition', open ? '' : 'rotate-180')} aria-hidden />
       </button>
       {open && (
-        <div className="ui-menu absolute bottom-0 left-full z-50 ml-3 w-64 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-          <div className="truncate text-sm font-semibold text-slate-900">{user?.email}</div>
-          <div className="mt-0.5 text-xs text-slate-500">{user?.roles.join(', ')}</div>
-          <div className="mt-3"><ThemeToggle variant="segmented" className="w-full justify-between" /></div>
-          <button type="button" onClick={onSignOut} className="mt-3 flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
-            <LogOut className="size-4" aria-hidden />Sign out
+        <div role="menu" aria-label="Account" className="fx-lift absolute bottom-full left-0 right-0 z-50 mb-2 rounded-2xl border border-white/10 bg-[#101d45] p-2 shadow-2xl">
+          <Link role="menuitem" to="/admin/account" onClick={() => setOpen(false)}
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
+            <Settings className="size-4 text-[#f5c542]" aria-hidden />Account settings
+          </Link>
+          <div className="px-3 pb-2 pt-1">
+            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[.15em] text-slate-400">Theme</div>
+            <ThemeToggle variant="segmented" onDark className="w-full justify-between" />
+          </div>
+          <div className="my-1 h-px bg-white/10" />
+          <button type="button" role="menuitem" onClick={onSignOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-white hover:bg-white/10">
+            <LogOut className="size-4 text-red-300" aria-hidden />Sign out
           </button>
         </div>
       )}
@@ -192,7 +207,7 @@ export default function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const signOut = () => { logout(); navigate('/login') }
-  const section = links.filter((l) => l.to === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(l.to)).at(-1)?.label ?? 'Admin'
+  const section = links.filter((l) => l.to === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(l.to)).at(-1)?.label ?? (location.pathname.startsWith('/admin/account') ? 'Account settings' : 'Admin')
 
   // the tab title names the page (WCAG 2.4.2)
   useEffect(() => { document.title = `${section} · Cricket Stream` }, [section])
@@ -252,9 +267,8 @@ export default function AppShell() {
         <Link to="/admin" aria-label="Cricket Stream home" className="px-2 pb-2"><Lockup /></Link>
         <SideNav groups={groups} />
         <OnAir />
-        <div className="flex items-center gap-3 px-2 pt-1">
+        <div className="flex items-center border-t border-white/10 pt-2">
           <Account onSignOut={signOut} />
-          <UserLine />
         </div>
       </aside>
 
@@ -264,7 +278,7 @@ export default function AppShell() {
           <p className="text-sm text-slate-500">Cricket Stream <span className="text-slate-300">/</span> <span className="font-medium text-slate-700">{section}</span></p>
           {searchPill}
         </div>
-        <div className="mx-auto max-w-[1400px] px-3 pb-10 pt-4 sm:px-6 lg:px-10 lg:pt-8">
+        <div key={location.pathname} className="fx-fade mx-auto max-w-[1400px] px-3 pb-10 pt-4 sm:px-6 lg:px-10 lg:pt-8">
           <Outlet />
         </div>
       </main>

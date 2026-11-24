@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { applyTheme, useTheme } from './store/useTheme'
+import { applyPrefs } from './lib/prefs'
 import AppShell from './layouts/AppShell'
 import RequireAuth from './components/RequireAuth'
 import { Spinner, Toaster } from './components/ui'
@@ -24,9 +25,11 @@ const VenuesPage = lazy(() => import('./pages/admin/VenuesPage'))
 const TournamentsPage = lazy(() => import('./pages/admin/TournamentsPage'))
 const RulesPage = lazy(() => import('./pages/admin/RulesPage'))
 const ThemesPage = lazy(() => import('./pages/admin/ThemesPage'))
+const AccountPage = lazy(() => import('./pages/admin/AccountPage'))
 
 /** Keeps <html class="dark"> in step with the chosen theme, the device setting (for "Auto") and the page (the OBS overlay is never dark). */
 function ThemeApplier() {
+  useEffect(() => { applyPrefs() }, [])
   const mode = useTheme((s) => s.mode)
   const { pathname } = useLocation()
   useEffect(() => {
@@ -66,6 +69,7 @@ export default function App() {
             <Route path="venues" element={<VenuesPage />} />
             <Route path="tournaments" element={<TournamentsPage />} />
             <Route path="rules" element={<RequireAuth roles={ADMIN}><RulesPage /></RequireAuth>} />
+            <Route path="account" element={<AccountPage />} />
             <Route path="themes" element={<RequireAuth roles={ADMIN}><ThemesPage /></RequireAuth>} />
           </Route>
 

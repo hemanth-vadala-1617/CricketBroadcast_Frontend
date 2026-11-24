@@ -1,4 +1,5 @@
-﻿import { Badge, Avatar, Card, TeamBadge } from '../ui'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Badge, Avatar, Card, TeamBadge } from '../ui'
 import { cn } from '../../lib/utils'
 import type { BallKind, Batter, MatchState } from '../../lib/types'
 
@@ -16,10 +17,18 @@ const chipClass: Record<BallKind, string> = {
 
 export function BallChip({ label, kind, big }: { label: string; kind: BallKind; big?: boolean }) {
   return (
-    <span aria-label={`${kind} ${label}`} className={cn('inline-grid place-items-center rounded-full font-bold', big ? 'h-16 min-w-16 px-4 text-2xl whitespace-nowrap' : 'min-w-9 px-1 h-9 text-sm whitespace-nowrap', chipClass[kind])}>
+    <span aria-label={`${kind} ${label}`} className={cn(big ? '' : 'fx-pop', 'inline-grid place-items-center rounded-full font-bold', big ? 'h-16 min-w-16 px-4 text-2xl whitespace-nowrap' : 'min-w-9 px-1 h-9 text-sm whitespace-nowrap', chipClass[kind])}>
       {kind === 'Dot' ? '•' : label}
     </span>
   )
+}
+
+/** Wraps a figure and lets it glow gold for a moment whenever its value changes (colour only, so nothing on the page moves). */
+function Tick({ value, children }: { value: string; children: ReactNode }) {
+  const first = useRef(true)
+  const [n, setN] = useState(0)
+  useEffect(() => { if (first.current) { first.current = false; return } setN((x) => x + 1) }, [value])
+  return <span key={n} className={n ? 'fx-tick' : undefined}>{children}</span>
 }
 
 function BatterRow({ b }: { b: Batter | null }) {
@@ -50,7 +59,7 @@ export default function ScoreStrip({ state }: { state: MatchState }) {
           <TeamBadge team={inn.battingTeam} size={44} />
           <div>
             <p className="text-sm font-semibold text-slate-500">{inn.battingTeam.name} · {inn.inningsNumber === 1 ? '1st' : inn.inningsNumber === 2 ? '2nd' : inn.inningsNumber === 3 ? '3rd' : `${inn.inningsNumber}th`} innings{inn.isFollowOn ? ' (follow-on)' : ''}</p>
-            <p className="font-mono text-4xl font-bold tabular-nums text-slate-900">{inn.runs}<span className="text-slate-400">/</span>{inn.wickets} <span className="text-lg font-semibold text-slate-500">({inn.overs} ov)</span></p>
+            <p className="font-mono text-4xl font-bold tabular-nums text-slate-900"><Tick value={`${inn.runs}/${inn.wickets}`}>{inn.runs}<span className="text-slate-400">/</span>{inn.wickets}</Tick> <span className="text-lg font-semibold text-slate-500">({inn.overs} ov)</span></p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2" aria-label="Match flags">

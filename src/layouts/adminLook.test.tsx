@@ -57,6 +57,17 @@ describe('admin look', () => {
     expect(await screen.findByTitle('1 live')).toHaveTextContent('1 LIVE')
   })
 
+  it('opens the account menu from the user row, with settings, theme and sign out', async () => {
+    shell()
+    await userEvent.click(screen.getByRole('button', { name: 'Account' }))
+    const menu = screen.getByRole('menu', { name: 'Account' })
+    expect(within(menu).getByRole('menuitem', { name: 'Account settings' })).toHaveAttribute('href', '/admin/account')
+    expect(within(menu).getByRole('radio', { name: /Dark/ })).toBeInTheDocument()
+    expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
   it('opens the search with Ctrl+K and jumps straight to a match', async () => {
     shell()
     await userEvent.keyboard('{Control>}k{/Control}')

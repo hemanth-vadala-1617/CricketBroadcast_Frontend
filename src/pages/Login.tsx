@@ -31,7 +31,7 @@ export default function Login() {
   return (
     <div className="login-page relative grid min-h-full place-items-center p-4">
       <div className="absolute right-4 top-4"><ThemeToggle onDark /></div>
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl" aria-label="Sign in">
+      <form onSubmit={submit} className="fx-pop w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl" aria-label="Sign in">
         <div className="mb-6 flex items-center gap-3">
           <img src={BRANDING.logoUrl} alt="" className="size-14 rounded-full object-cover ring-2 ring-[#f5c542]" />
           <span className="flex flex-col leading-none">
