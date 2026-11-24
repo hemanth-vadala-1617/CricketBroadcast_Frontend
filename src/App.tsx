@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { applyTheme, useTheme } from './store/useTheme'
 import { applyPrefs } from './lib/prefs'
+import TooltipHost from './components/TooltipHost'
 import AppShell from './layouts/AppShell'
 import RequireAuth from './components/RequireAuth'
 import { Spinner, Toaster } from './components/ui'
@@ -47,6 +48,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ThemeApplier />
+      <TooltipHost />
       <RouteBoundary>
       <Suspense fallback={<Spinner screen />}>
         <Routes>

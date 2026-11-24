@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, Plus, Radio, Target } from 'lucide-react'
-import { Button, ErrorState, Select, Spinner, TeamBadge } from '../../components/ui'
+import { Button, ErrorState, Select, Spinner, STATUS_TIPS, TeamBadge } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
 import { overlayUrl } from '../../lib/overlayUrl'
 import { cn, formatDateTime } from '../../lib/utils'
@@ -37,7 +37,7 @@ const chip: Record<string, { label: string; cls: string; dot: string }> = {
 }
 function StatusChip({ status }: { status: string }) {
   const c = chip[status] ?? chip.Scheduled!
-  return <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold', c.cls)}><span className={cn('size-1.5 rounded-full', c.dot)} aria-hidden />{c.label}</span>
+  return <span data-tip={STATUS_TIPS[status as keyof typeof STATUS_TIPS]} className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold', c.cls)}><span className={cn('size-1.5 rounded-full', c.dot)} aria-hidden />{c.label}</span>
 }
 
 const team = (name: string, shortName: string) => ({ name, shortName, logoUrl: null, primaryColor: null })

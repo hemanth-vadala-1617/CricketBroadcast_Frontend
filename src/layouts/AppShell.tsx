@@ -28,9 +28,20 @@ function loadCollapsed(): string[] {
 }
 
 /** One page in the sidebar (navy, gold accents): the page you are on is a gold pill; Matches carries a red LIVE count. */
+const PAGE_TIPS: Record<string, string> = {
+  '/admin': 'Overview: live matches, analytics and the match board',
+  '/admin/matches': 'Schedule matches, set up squads and go live',
+  '/admin/tournaments': 'Tournaments and series that matches belong to',
+  '/admin/teams': 'Teams, their colours, logos and players',
+  '/admin/players': 'Every player, with roles and career figures',
+  '/admin/venues': 'Grounds where matches are played',
+  '/admin/rules': 'Match rules: overs, powerplay, free hits, Test settings',
+  '/admin/themes': 'Colours, logo and watermark of the broadcast graphics',
+}
+
 function SideLink({ link, live }: { link: PaletteLink; live: number }) {
   return (
-    <NavLink to={link.to} end={link.to === '/admin'}
+    <NavLink to={link.to} end={link.to === '/admin'} data-tip={PAGE_TIPS[link.to]}
       className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] transition focus-visible:outline-2 focus-visible:outline-[#f5c542]',
         isActive ? 'bg-[#f5c542] font-bold text-[#0c1838] shadow-lg shadow-black/30' : 'font-medium text-slate-300 hover:bg-white/10 hover:text-white')}>
       {({ isActive }) => (
@@ -201,7 +212,7 @@ export default function AppShell() {
   }, [])
 
   const searchPill = (
-    <button type="button" onClick={() => setSearching(true)} aria-label="Search pages and matches"
+    <button type="button" onClick={() => setSearching(true)} aria-label="Search pages and matches" data-tip={`Search pages, matches and teams (${shortcutLabel()})`}
       className="flex min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white py-2 pl-3 pr-2 text-sm text-slate-500 shadow-sm transition hover:border-slate-300 sm:w-72">
       <Search className="size-4 shrink-0" aria-hidden />
       <span className="hidden flex-1 truncate text-left sm:block">Search matches, teams, pages…</span>

@@ -269,8 +269,8 @@ const tones = {
   blue: 'bg-blue-100 text-blue-800 border-blue-200',
   purple: 'bg-purple-100 text-purple-800 border-purple-200',
 }
-export function Badge({ tone = 'gray', children, className }: { tone?: keyof typeof tones; children: ReactNode; className?: string }) {
-  return <span className={cn('ui-badge inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>
+export function Badge({ tone = 'gray', children, className, tip }: { tone?: keyof typeof tones; children: ReactNode; className?: string; tip?: string }) {
+  return <span data-tip={tip} className={cn('ui-badge inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>
 }
 
 const statusTone: Record<MatchStatus, keyof typeof tones> = {
@@ -281,16 +281,27 @@ const statusLabel: Record<MatchStatus, string> = {
   Scheduled: 'Scheduled', TossCompleted: 'Toss done', Live: 'LIVE', InningsBreak: 'Innings break', RainDelay: 'Rain delay',
   Paused: 'Paused', Completed: 'Completed', Abandoned: 'Abandoned', Cancelled: 'Cancelled',
 }
+export const STATUS_TIPS: Record<MatchStatus, string> = {
+  Scheduled: 'Planned. Set up the squads and record the toss to go live.',
+  TossCompleted: 'Toss recorded. Press Start to go live.',
+  Live: 'In play. Scoring and graphics are on.',
+  InningsBreak: 'Between innings.',
+  RainDelay: 'Play stopped by rain.',
+  Paused: 'Play paused.',
+  Completed: 'Finished, with a result.',
+  Abandoned: 'Ended without a result.',
+  Cancelled: 'Will not be played.',
+}
 export function StatusBadge({ status }: { status: MatchStatus }) {
-  return <Badge tone={statusTone[status]}>{status === 'Live' && <span className="mr-1.5 size-1.5 animate-pulse rounded-full bg-emerald-600" aria-hidden />}{statusLabel[status]}</Badge>
+  return <Badge tone={statusTone[status]} tip={STATUS_TIPS[status]}>{status === 'Live' && <span className="mr-1.5 size-1.5 animate-pulse rounded-full bg-emerald-600" aria-hidden />}{statusLabel[status]}</Badge>
 }
 
 export function TeamBadge({ team, size = 32 }: { team: Pick<TeamLite, 'name' | 'shortName' | 'logoUrl' | 'primaryColor'>; size?: number }) {
   const logo = assetUrl(team.logoUrl)
-  if (logo) return <img src={logo} alt={team.name} width={size} height={size} className="shrink-0 rounded-full object-contain" style={{ width: size, height: size }} />
+  if (logo) return <img src={logo} alt={team.name} data-tip={team.name} width={size} height={size} className="shrink-0 rounded-full object-contain" style={{ width: size, height: size }} />
   const bg = team.primaryColor ?? '#64748b'
   return (
-    <span aria-label={team.name} className="grid shrink-0 place-items-center rounded-full text-[10px] font-bold" style={{ width: size, height: size, background: bg, color: contrastText(bg) }}>
+    <span aria-label={team.name} data-tip={team.name} className="grid shrink-0 place-items-center rounded-full text-[10px] font-bold" style={{ width: size, height: size, background: bg, color: contrastText(bg) }}>
       {team.shortName.slice(0, 3)}
     </span>
   )

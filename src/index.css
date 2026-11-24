@@ -380,3 +380,7 @@ html.reduce-motion .anim-slide-up, html.reduce-motion .anim-slide-down, html.red
 .fold > div { min-height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .fold { transition: none; } }
 html.reduce-motion .fold { transition: none; }
+
+/* ---------- Tooltips (components/TooltipHost.tsx) ---------- */
+.app-tooltip { position: fixed; z-index: 300; max-width: 280px; padding: .4rem .65rem; border-radius: 8px; background: #0c1838; color: #fff; font-size: .75rem; line-height: 1.35; font-weight: 500; box-shadow: 0 8px 24px rgba(8, 16, 40, .35); border: 1px solid rgba(245, 197, 66, .35); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) .app-tooltip { animation: fx-lift 120ms cubic-bezier(.22, .8, .3, 1) both; } }
