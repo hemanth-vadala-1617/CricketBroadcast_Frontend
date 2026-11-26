@@ -44,3 +44,35 @@ describe('useLiveStore.apply', () => {
     expect(useLiveStore.getState().state?.matchId).toBe('b')
   })
 })
+
+describe('another window of the same browser', () => {
+  const wait = () => new Promise((r) => setTimeout(r, 60))
+  beforeEach(() => useLiveStore.setState({ state: null, matchId: null, status: 'idle' }))
+
+  it('receives a state this window did not get from the server, and ignores older or other-match ones', async () => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const other = new BroadcastChannel('cricket-stream.match-state')   // stands in for the other window
+    const match = referenceState({ version: 10 })
+    useLiveStore.setState({ matchId: match.matchId, state: match })
+
+    other.postMessage(referenceState({ version: 11 })); await wait()
+    expect(useLiveStore.getState().state?.version).toBe(11)
+
+    other.postMessage(referenceState({ version: 9 })); await wait()
+    expect(useLiveStore.getState().state?.version).toBe(11)
+
+    other.postMessage(referenceState({ matchId: 'some-other-match', version: 99 })); await wait()
+    expect(useLiveStore.getState().state?.version).toBe(11)
+    other.close()
+  })
+
+  it('shares a state it applies', async () => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const other = new BroadcastChannel('cricket-stream.match-state')
+    const got: number[] = []
+    other.onmessage = (e) => got.push(e.data.version)
+    useLiveStore.getState().apply(referenceState({ version: 21 })); await wait()
+    expect(got).toContain(21)
+    other.close()
+  })
+})

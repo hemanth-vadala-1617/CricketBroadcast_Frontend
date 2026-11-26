@@ -19,12 +19,33 @@ export function shouldAccept(current: MatchState | null, incoming: MatchState): 
   return incoming.version > current.version
 }
 
+// ---- windows of the same browser tell each other straight away ----
+// A window that is covered by another one (a full-screen console over the scoring window) is treated as hidden: the browser slows its timers
+// to a crawl, which can drop its socket and delay the reconnect by a minute or more. A BroadcastChannel message is not affected by that, so the
+// window that just scored hands the new state to every other window of this browser. The version check keeps stale copies out.
+const CHANNEL = 'cricket-stream.match-state'
+let channel: BroadcastChannel | null = null
+try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel(CHANNEL) } catch { channel = null }
+
 export const useLiveStore = create<LiveStore>((set, get) => ({
   matchId: null,
   state: null,
   status: 'idle',
-  apply: (s) => { if (shouldAccept(get().state, s)) set({ state: s }) },
+  apply: (s) => {
+    if (!shouldAccept(get().state, s)) return
+    set({ state: s })
+    try { channel?.postMessage(s) } catch { /* a state that cannot be cloned is simply not shared */ }
+  },
 }))
+
+if (channel) {
+  channel.onmessage = (e: MessageEvent<MatchState>) => {
+    const s = e.data
+    // only the match this window is showing, and never echoed back
+    if (!s || typeof s.version !== 'number' || s.matchId !== useLiveStore.getState().matchId) return
+    if (shouldAccept(useLiveStore.getState().state, s)) useLiveStore.setState({ state: s })
+  }
+}
 
 // ---- one shared connection, reference counted (React StrictMode mounts effects twice in dev) ----
 let connection: signalR.HubConnection | null = null
@@ -54,6 +75,9 @@ async function start(matchId: string) {
 
   const conn = new signalR.HubConnectionBuilder()
     .withUrl(`${API_URL}/hubs/match`)
+    // The server pings every 15 s; a window the browser has slowed down may take a while to notice, so do not give up on it quickly.
+    .withServerTimeout(120_000)
+    .withKeepAliveInterval(15_000)
     // Never give up: an overlay in OBS runs for hours and must come back by itself after the API or the Wi-Fi drops.
     .withAutomaticReconnect({ nextRetryDelayInMilliseconds: (ctx) => RETRY_MS[Math.min(ctx.previousRetryCount, RETRY_MS.length - 1)] })
     .configureLogging(signalR.LogLevel.Warning)
