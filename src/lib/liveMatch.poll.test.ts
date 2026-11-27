@@ -23,16 +23,16 @@ describe('overlay fallback polling', () => {
   })
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); document.documentElement.classList.remove('overlay-mode') })
 
-  it('follows the score within a couple of seconds even though the socket never connects', async () => {
+  it('follows the score within half a second even though the socket never connects', async () => {
     const { acquireMatch, releaseMatch, useLiveStore } = await import('./liveMatch')
     acquireMatch('m1')
     await vi.advanceTimersByTimeAsync(100)
     expect(useLiveStore.getState().state?.version).toBe(1)
     version = 2
-    await vi.advanceTimersByTimeAsync(2100)
+    await vi.advanceTimersByTimeAsync(600)
     expect(useLiveStore.getState().state?.version).toBe(2)
     version = 3
-    await vi.advanceTimersByTimeAsync(2100)
+    await vi.advanceTimersByTimeAsync(600)
     expect(useLiveStore.getState().state?.version).toBe(3)
     releaseMatch(); await vi.advanceTimersByTimeAsync(400)
   })

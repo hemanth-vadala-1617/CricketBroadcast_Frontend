@@ -94,16 +94,17 @@ async function start(matchId: string) {
   await connect(conn, matchId)
 
   // Belt and braces so a missed event can never leave the screen wrong. The socket is the fast path; this is the safety net:
-  //  - the OBS overlay re-reads every 2 s (its own browser, so it cannot borrow another window's update, and a tunnel, proxy or
+  //  - the OBS overlay re-reads every half second (its own browser, so it cannot borrow another window's update, and a tunnel, proxy or
   //    firewall that blocks WebSockets must not turn the broadcast into a slow slideshow). One tiny GET, ignored when nothing changed.
-  //  - any screen whose socket is not connected re-reads every 2 s as well, and a healthy one every 30 s.
+  //  - any screen whose socket is not connected re-reads every second, and a healthy one every 30 s.
   clearInterval(resyncTimer)
   lastResync = Date.now()
   resyncTimer = setInterval(() => {
     const overlay = typeof document !== 'undefined' && document.documentElement.classList.contains('overlay-mode')
     const healthy = useLiveStore.getState().status === 'live'
-    if (overlay || !healthy || Date.now() - lastResync >= 30_000) resync(matchId)
-  }, 2_000)
+    const age = Date.now() - lastResync
+    if (overlay || (!healthy && age >= 1_000) || age >= 30_000) resync(matchId)
+  }, 500)
 }
 
 const RETRY_MS = [0, 1000, 2000, 5000, 10_000]
@@ -111,9 +112,12 @@ let restartTimer: ReturnType<typeof setTimeout> | undefined
 let restartAttempt = 0
 
 let lastResync = 0
+let inFlight = false   // never stack requests when the network is slower than the poll
 function resync(matchId: string) {
+  if (inFlight) return
+  inFlight = true
   lastResync = Date.now()
-  void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) })
+  void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) }).finally(() => { inFlight = false })
 }
 
 /** Starts the socket and joins the match; when the server cannot be reached yet (OBS opened before the API), keeps trying. */
