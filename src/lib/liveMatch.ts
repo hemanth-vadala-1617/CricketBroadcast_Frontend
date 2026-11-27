@@ -93,16 +93,26 @@ async function start(matchId: string) {
   resync(matchId)
   await connect(conn, matchId)
 
-  // Belt and braces: re-read the state every 30 s so a missed event can never leave the overlay wrong.
+  // Belt and braces so a missed event can never leave the screen wrong. The socket is the fast path; this is the safety net:
+  //  - the OBS overlay re-reads every 2 s (its own browser, so it cannot borrow another window's update, and a tunnel, proxy or
+  //    firewall that blocks WebSockets must not turn the broadcast into a slow slideshow). One tiny GET, ignored when nothing changed.
+  //  - any screen whose socket is not connected re-reads every 2 s as well, and a healthy one every 30 s.
   clearInterval(resyncTimer)
-  resyncTimer = setInterval(() => resync(matchId), 30_000)
+  lastResync = Date.now()
+  resyncTimer = setInterval(() => {
+    const overlay = typeof document !== 'undefined' && document.documentElement.classList.contains('overlay-mode')
+    const healthy = useLiveStore.getState().status === 'live'
+    if (overlay || !healthy || Date.now() - lastResync >= 30_000) resync(matchId)
+  }, 2_000)
 }
 
 const RETRY_MS = [0, 1000, 2000, 5000, 10_000]
 let restartTimer: ReturnType<typeof setTimeout> | undefined
 let restartAttempt = 0
 
+let lastResync = 0
 function resync(matchId: string) {
+  lastResync = Date.now()
   void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) })
 }
 
