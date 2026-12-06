@@ -71,7 +71,7 @@ describe('typed-text graphics', () => {
     render(<><DisclaimerBar state={withText('Disclaimer', 'For fun only')} /><PitchCard state={withText('PitchReport', 'Dry and dusty')} /><SubscriberCard state={withText('Subscriber', 'Ravi Kumar')} /></>)
     expect(screen.getByTestId('disclaimer')).toHaveTextContent('For fun only')
     expect(screen.getByTestId('pitch-card')).toHaveTextContent('Dry and dusty')
-    expect(screen.getByTestId('subscriber-card')).toHaveTextContent('THANK YOU FOR SUBSCRIBING')
+    expect(screen.getByTestId('subscriber-card')).toHaveTextContent(/THANK YOU\s*FOR SUBSCRIBING/)
     expect(screen.getByTestId('subscriber-card')).toHaveTextContent('Ravi Kumar')
   })
   it('draw nothing without words', () => {

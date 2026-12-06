@@ -31,21 +31,25 @@ export function PitchCard({ state }: { state: MatchState }) {
   )
 }
 
-/** Thank-you for a new YouTube subscriber, lower third in the middle. */
+/**
+ * Thank-you for a new YouTube subscriber: one full-width ribbon. A red "THANK YOU FOR SUBSCRIBING" slash on the left and a gold bell block
+ * on the right sit on ONE white name bar, so the angled cuts show the bar (never the picture) and there is no gap anywhere.
+ */
 export function SubscriberCard({ state }: { state: MatchState }) {
   const name = text(state, 'Subscriber')
   if (!name) return null
-  const { theme } = state
+  const gold = state.theme.accentColor
   return (
-    <div data-testid="subscriber-card" style={{ position: 'absolute', left: '50%', bottom: 380, transform: 'translateX(-50%)', minWidth: 760, maxWidth: 1400, color: '#fff', filter: 'drop-shadow(0 14px 30px rgba(0,0,0,.6))' }}>
-      <div style={{ display: 'flex', alignItems: 'stretch', borderRadius: 16, overflow: 'hidden', border: `3px solid ${theme.accentColor}`, background: `linear-gradient(90deg, ${theme.primaryColor}, #04102e)` }}>
-        <div style={{ display: 'grid', placeItems: 'center', width: 130, background: '#e62117' }} aria-hidden>
-          <svg width="64" height="64" viewBox="0 0 24 24"><path fill="#fff" d="M9.5 7.5v9l7.5-4.5z" /></svg>
-        </div>
-        <div className="font-display" style={{ padding: '12px 36px 14px', textTransform: 'uppercase', lineHeight: 1.05 }}>
-          <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: 4, color: theme.accentColor }}>THANK YOU FOR SUBSCRIBING</div>
-          <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 1200 }}>{name}</div>
-        </div>
+    <div data-testid="subscriber-card" style={{ position: 'absolute', left: 0, right: 0, bottom: 380, height: 184, color: '#fff', filter: 'drop-shadow(0 20px 44px rgba(0,0,0,.55))' }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#ffffff,#e9edf6)', borderTop: `8px solid ${gold}`, borderBottom: `8px solid ${gold}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 340px 0 640px' }}>
+        <span className="font-display" data-testid="subscriber-name" style={{ fontSize: 116, fontWeight: 700, letterSpacing: 8, color: '#0c1838', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{name}</span>
+      </div>
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 600, background: '#e62117', clipPath: 'polygon(0 0,100% 0,calc(100% - 60px) 100%,0 100%)', display: 'flex', alignItems: 'center', gap: 28, paddingLeft: 80, boxSizing: 'border-box' }}>
+        <svg width="92" height="92" viewBox="0 0 24 24" aria-hidden><rect x="1" y="4" width="22" height="16" rx="5" fill="#fff" /><path d="M10 8.6v6.8l6-3.4z" fill="#e62117" /></svg>
+        <div className="font-display" style={{ lineHeight: 1, fontWeight: 700, fontSize: 60, letterSpacing: 4 }}>THANK YOU<div style={{ fontSize: 30, fontWeight: 500, letterSpacing: 6, marginTop: 8 }}>FOR SUBSCRIBING</div></div>
+      </div>
+      <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 300, background: gold, clipPath: 'polygon(60px 0,100% 0,100% 100%,0 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingLeft: 40, boxSizing: 'border-box' }}>
+        <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#0c1838" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10.3 20a2 2 0 0 0 3.4 0" /></svg>
       </div>
     </div>
   )
