@@ -58,6 +58,7 @@ async function fetchState(matchId: string): Promise<MatchState | null> {
   try {
     const res = await fetch(`${API_URL}/api/public/matches/${matchId}/state`)
     if (res.status === 404 && currentMatch === matchId) useLiveStore.setState({ status: 'notfound' })
+    if (res.status === 429) pausedUntil = Date.now() + 5_000   // the server asked us to slow down: stop polling for a moment instead of hammering it
     return res.ok ? ((await res.json()) as MatchState) : null
   } catch { return null }
 }
@@ -112,9 +113,10 @@ let restartTimer: ReturnType<typeof setTimeout> | undefined
 let restartAttempt = 0
 
 let lastResync = 0
+let pausedUntil = 0
 let inFlight = false   // never stack requests when the network is slower than the poll
 function resync(matchId: string) {
-  if (inFlight) return
+  if (inFlight || Date.now() < pausedUntil) return
   inFlight = true
   lastResync = Date.now()
   void fetchState(matchId).then((s) => { if (s && currentMatch === matchId) useLiveStore.getState().apply(s) }).finally(() => { inFlight = false })

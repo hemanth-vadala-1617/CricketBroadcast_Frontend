@@ -10,6 +10,8 @@ import ThemeToggle from '../../components/ThemeToggle'
 import { Badge, Button, Card, Field, ImageUpload, Input, Spinner } from '../../components/ui'
 import { normalise, type Prob, type ProbKey } from './winProb'
 import { PhotoPopupControl } from '../../components/PhotoPopupControl'
+import { CareerMilestoneControl } from '../../components/CareerMilestoneControl'
+import { AlertControl, DisclaimerControl, PitchReportControl, SubscriberControl } from '../../components/TextGraphicsControl'
 
 /** Time one team's XI needs to roll out card by card, plus a few seconds to read it (matches the overlay animation). */
 const lineupHoldMs = (players: number) => 450 + players * 170 + 4500
@@ -189,6 +191,12 @@ export default function ProducerConsole() {
             </Card>
 
             <Card className="p-4"><PhotoPopupControl state={state} apply={apply} /></Card>
+
+            <Card className="p-4"><AlertControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><CareerMilestoneControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><PitchReportControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><SubscriberControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><DisclaimerControl state={state} apply={apply} /></Card>
 
             <Card className="p-4">
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Win probability</h2>

@@ -36,4 +36,18 @@ describe('overlay fallback polling', () => {
     expect(useLiveStore.getState().state?.version).toBe(3)
     releaseMatch(); await vi.advanceTimersByTimeAsync(400)
   })
+
+  it('stops polling for a few seconds when the server says slow down (429)', async () => {
+    const { acquireMatch, releaseMatch } = await import('./liveMatch')
+    const f = vi.fn(async () => new Response('{}', { status: 429 }))
+    vi.stubGlobal('fetch', f)
+    acquireMatch('m2')
+    await vi.advanceTimersByTimeAsync(100)
+    const first = f.mock.calls.length
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(f.mock.calls.length).toBe(first)          // paused, not hammering
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(f.mock.calls.length).toBeGreaterThan(first) // and back after the pause
+    releaseMatch(); await vi.advanceTimersByTimeAsync(400)
+  })
 })

@@ -6,7 +6,10 @@ import { assetUrl, cn } from '../lib/utils'
 import { toast } from '../store/useToast'
 import { Badge, Button, Field, ImageUpload, Input } from './ui'
 
+import type { PhotoSize } from './overlay/PhotoPopup'
+
 const MAX_RECENT = 8
+const SIZES: { value: PhotoSize; label: string }[] = [{ value: 'full', label: 'Full screen' }, { value: 'large', label: '3/4 screen' }, { value: 'small', label: 'Small' }]
 const recentKey = (matchId: string) => `cs.photos.${matchId}`
 
 function loadRecent(matchId: string): string[] {
@@ -27,6 +30,8 @@ export function PhotoPopupControl({ state, apply, compact = false }: { state: Ma
   const airedUrl = typeof g?.payload?.url === 'string' ? g.payload.url : null
   const [url, setUrl] = useState<string | null>(airedUrl)
   const [caption, setCaption] = useState(typeof g?.payload?.caption === 'string' ? g.payload.caption : '')
+  const airedSize = g?.payload?.size === 'full' || g?.payload?.size === 'large' || g?.payload?.size === 'small' ? g.payload.size : 'small'
+  const [size, setSize] = useState<PhotoSize>(onAir ? airedSize : 'large')   // big by default: that is what a live photo is for
   const [recent, setRecent] = useState<string[]>(() => loadRecent(matchId))
   const [busy, setBusy] = useState<'show' | 'hide' | null>(null)
 
@@ -38,7 +43,7 @@ export function PhotoPopupControl({ state, apply, compact = false }: { state: Ma
   async function send(isVisible: boolean) {
     setBusy(isVisible ? 'show' : 'hide')
     try {
-      apply(await api.put<MatchState>(`/api/graphics/match/${matchId}/Photo`, isVisible ? { isVisible, payload: { url, caption: caption.trim() || null } } : { isVisible: false }))
+      apply(await api.put<MatchState>(`/api/graphics/match/${matchId}/Photo`, isVisible ? { isVisible, payload: { url, caption: caption.trim() || null, size } } : { isVisible: false }))
       toast.success(isVisible ? 'Photo on air' : 'Photo hidden')
     } catch (e) { toast.error(errorMessage(e)) } finally { setBusy(null) }
   }
@@ -50,7 +55,7 @@ export function PhotoPopupControl({ state, apply, compact = false }: { state: Ma
           <ImageIcon className="size-4" aria-hidden />Photo pop-up<Badge tone={onAir ? 'green' : 'gray'}>{onAir ? 'ON AIR' : 'off'}</Badge>
         </h2>
       )}
-      <ImageUpload label="Photo" preset={null} value={url} onChange={pick} hint="Crowd, player, sponsor... PNG, JPEG, WebP or GIF up to 5 MB. Shown big in the middle of the picture." />
+      <ImageUpload label="Photo" preset={null} value={url} onChange={pick} hint="Crowd, player, sponsor... PNG, JPEG, WebP or GIF up to 5 MB. Pick Full screen or 3/4 screen below." />
       {recent.length > 1 && (
         <div className="flex flex-wrap gap-2" aria-label="Photos used in this match">
           {recent.map((u) => (
@@ -61,9 +66,15 @@ export function PhotoPopupControl({ state, apply, compact = false }: { state: Ma
           ))}
         </div>
       )}
+      <div role="radiogroup" aria-label="Photo size" className="flex gap-1.5">
+        {SIZES.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={size === o.value} onClick={() => setSize(o.value)}
+            className={cn('flex-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition', size === o.value ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand')}>{o.label}</button>
+        ))}
+      </div>
       <Field label="Caption (optional)">{(id) => <Input id={id} value={caption} maxLength={100} onChange={(e) => setCaption(e.target.value)} placeholder="e.g. Fans light up the stands" />}</Field>
       <div className="flex flex-wrap gap-2">
-        <Button variant="success" disabled={!url} loading={busy === 'show'} onClick={() => void send(true)}><Eye className="size-4" aria-hidden />{onAir && url !== airedUrl ? 'Switch photo' : 'Show photo'}</Button>
+        <Button variant="success" disabled={!url} loading={busy === 'show'} onClick={() => void send(true)}><Eye className="size-4" aria-hidden />{onAir && (url !== airedUrl || size !== airedSize) ? 'Update photo' : 'Show photo'}</Button>
         <Button variant="danger" disabled={!onAir} loading={busy === 'hide'} onClick={() => void send(false)}><EyeOff className="size-4" aria-hidden />Hide photo</Button>
       </div>
     </div>

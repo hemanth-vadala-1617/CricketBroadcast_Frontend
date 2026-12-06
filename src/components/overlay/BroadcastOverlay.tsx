@@ -14,6 +14,9 @@ import { InfoCard } from './InfoCard'
 import { LineupPanel } from './LineupPanel'
 import { MilestoneCard, useMilestones } from './MilestoneCard'
 import { NewBatterCard, useNewBatter } from './NewBatterCard'
+import { NewBowlerCard, useNewBowler } from './NewBowlerCard'
+import { CareerMilestoneCard } from './CareerMilestoneCard'
+import { AlertBanner, DisclaimerBar, PitchCard, SubscriberCard } from './TextGraphics'
 import { OutBatterCard, useOutBatter } from './OutBatterCard'
 import { PhotoPopup } from './PhotoPopup'
 import { SixMeterCard, useSixMeter } from './SixMeterCard'
@@ -68,6 +71,7 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
   useEffect(() => watchAudioLock(setSoundLocked), [])
   const { shown: newBatter, held } = useNewBatter(state, inPlay)
   const outBatter = useOutBatter(state, inPlay)
+  const newBowler = useNewBowler(state, inPlay)
   const milestone = useMilestones(state, inPlay)
   const sixMeter = useSixMeter(state, inPlay)
   const deadBall = useDeadBall(state, inPlay)
@@ -156,6 +160,14 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         <Presence show={graphics.Photo?.isVisible === true && typeof graphics.Photo.payload?.url === 'string'} enter="pop"><PhotoPopup state={state} /></Presence>
 
         {inPlay && newBatter && <NewBatterCard key={newBatter.playerId} batter={newBatter} state={state} />}
+        {inPlay && newBowler && !outBatter && <NewBowlerCard key={newBowler.playerId} bowler={newBowler} state={state} />}
+
+        {/* Typed by the producer: pitch report, thank-you to a new subscriber, small-print disclaimer (in front of the cards, behind the bursts) */}
+        <Presence show={graphics.PitchReport?.isVisible === true} enter="pop"><PitchCard state={state} /></Presence>
+        <Presence show={graphics.Subscriber?.isVisible === true} enter="pop"><SubscriberCard state={state} /></Presence>
+        <Presence show={graphics.CareerMilestone?.isVisible === true} enter="pop"><CareerMilestoneCard state={state} /></Presence>
+        <Presence show={graphics.Disclaimer?.isVisible === true} enter="up"><DisclaimerBar state={state} /></Presence>
+        <Presence show={graphics.Alert?.isVisible === true} enter="pop"><AlertBanner state={state} /></Presence>
 
         {/* The dismissed batter on the right, the incoming one on the left; a bowler's milestone waits until the OUT card is gone */}
         {inPlay && outBatter && <OutBatterCard key={outBatter.id} out={outBatter} state={state} />}

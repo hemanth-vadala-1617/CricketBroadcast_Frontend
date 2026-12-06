@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ClipboardList, Eye, EyeOff, Keyboard, Maximize2, Minimize2, Radio, Volume2 } from 'lucide-react'
+import { ArrowLeft, ClipboardList, Eye, EyeOff, Keyboard, Maximize2, Minimize2, Radio, Volume2, BellRing } from 'lucide-react'
 import { playSiren } from '../../lib/sound'
 import { useLiveMatch } from '../../hooks/useLiveMatch'
 import ConnectionBanner from '../../components/ConnectionBanner'
@@ -20,6 +20,7 @@ import PowerSurgeCard from '../../components/scorer/PowerSurgeCard'
 import BreaksCard from '../../components/scorer/BreaksCard'
 import type { PadAction } from './buildRequest'
 import { PhotoPopupControl } from '../../components/PhotoPopupControl'
+import { AlertControl } from '../../components/TextGraphicsControl'
 import { ManualScorecardModal } from '../../components/scorer/ManualScorecardModal'
 import { FeedPanel } from '../../components/scorer/FeedPanel'
 import { Panel } from '../../components/scorer/Panel'
@@ -213,6 +214,12 @@ export default function ScorerConsole() {
 
           {/* put a team's playing XI on air without leaving the scoring screen */}
           <LineupToggle state={state} onState={apply} />
+
+          {/* flash WICKET ALERT / BIG OVER COMING on the stream with one tap */}
+          <Panel id="alerts" title="Alerts" icon={<BellRing className="size-4" aria-hidden />}
+            badge={state.graphics.Alert?.isVisible ? <span className="rounded bg-red-700 px-1.5 py-0.5 text-[10px] font-bold text-white">ON AIR</span> : undefined}>
+            <AlertControl state={state} apply={apply} compact />
+          </Panel>
 
           {/* pop a photo up on the stream without leaving the scoring screen */}
           <Panel id="photo" title="Photo pop-up" icon={<ImageIcon className="size-4" aria-hidden />}

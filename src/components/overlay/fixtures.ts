@@ -3,7 +3,7 @@ import type { GraphicKey, Lineup, LineupPlayer, MatchState, TeamLite } from '../
 const team = (id: string, name: string, shortName: string, primaryColor: string): TeamLite => ({ id, name, shortName, logoUrl: null, primaryColor, secondaryColor: null })
 
 const allGraphics = (visible: Partial<Record<GraphicKey, boolean>> = {}): MatchState['graphics'] => {
-  const base: Record<GraphicKey, boolean> = { Scorebug: true, BatterCards: true, BowlerCard: true, Timeline: true, WinProbability: true, FullScorecard: false, Banner: false, TeamLineup: false, Photo: false, SessionSummary: false }
+  const base: Record<GraphicKey, boolean> = { Scorebug: true, BatterCards: true, BowlerCard: true, Timeline: true, WinProbability: true, FullScorecard: false, Banner: false, TeamLineup: false, Photo: false, SessionSummary: false, Disclaimer: false, PitchReport: false, Subscriber: false, Alert: false, CareerMilestone: false }
   const keys = Object.keys(base) as GraphicKey[]
   return Object.fromEntries(keys.map((k) => [k, { isVisible: visible[k] ?? base[k], payload: null }])) as MatchState['graphics']
 }

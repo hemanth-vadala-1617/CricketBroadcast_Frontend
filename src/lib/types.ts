@@ -116,7 +116,7 @@ export interface SessionFigures { session: number; runs: number; wickets: number
 export interface TestClock { day: number; session: number; oversLeftToday: string; oversLostToday: number; sessions?: SessionFigures[] }
 export interface WinProbability { home: number; draw: number; away: number }
 export interface GraphicVisibility { isVisible: boolean; payload: Record<string, unknown> | null }
-export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary'
+export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone'
 
 /** The stoppage in progress (strategic timeout, drinks break, lunch...). elapsedSeconds is as of when the server built this state. */
 export interface MatchBreak { kind: string; label: string; plannedSeconds: number; elapsedSeconds: number }
