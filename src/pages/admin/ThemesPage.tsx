@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
-import { ActionMenu, Button, Checkbox, ColorField, Field, ImageUpload, Input, PageHeader, Table, Td, Th, Truncate } from '../../components/ui'
+import { ActionMenu, Button, Card, Checkbox, ColorField, Field, ImageUpload, Input, PageHeader, Table, Td, Th, Truncate } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import type { OverlayTheme, OverlayThemeInput } from '../../lib/types'
 import { keys, useSaveMutation, useThemes } from '../../hooks/queries'
 import { toast } from '../../store/useToast'
 import { assetUrl, contrastText } from '../../lib/utils'
+import { ChannelBrandingControl } from '../../components/ChannelBrandingControl'
 import { rowClick } from './rowClick'
 import DetailsModal from './DetailsModal'
 import { DeleteDialog, EntityModal, FormGrid, ListCard } from './AdminKit'
@@ -55,7 +56,7 @@ function ThemeModal({ theme, onClose }: { theme: OverlayTheme | null; onClose: (
       <ThemePreview theme={form} />
       <FormGrid>
         <Field label="Name">{(id) => <Input id={id} autoFocus value={form.name} onChange={(e) => set('name', e.target.value)} />}</Field>
-        <Field label="Watermark text" hint="Shown on the right of the info strip, e.g. LIVE.">{(id) => <Input id={id} value={form.watermarkText ?? ''} onChange={(e) => set('watermarkText', e.target.value)} />}</Field>
+        <Field label="Watermark text" hint="Channel name beside SUBSCRIBE. The channel setting on this page wins over it.">{(id) => <Input id={id} value={form.watermarkText ?? ''} onChange={(e) => set('watermarkText', e.target.value)} />}</Field>
         <div className="sm:col-span-2">
           <Checkbox label="Use each team's own colour on its score bar (like the TV graphic)" checked={form.useTeamColors} onChange={(e) => set('useTeamColors', e.target.checked)} />
           <p className="mt-1 text-xs text-slate-500">Off: both bars use the primary colour below, so changing it changes the overlay. On: each bar uses its team's colour (set on the Teams page) and the primary colour is only the fallback.</p>
@@ -82,6 +83,7 @@ export default function ThemesPage() {
   return (
     <>
       <PageHeader title="Overlay themes" subtitle="Colours, logo and watermark for the broadcast graphics." actions={<Button onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden />Create theme</Button>} />
+      <Card className="mb-4 max-w-xl p-4"><ChannelBrandingControl /></Card>
       <ListCard loading={themes.isLoading} error={themes.error ? errorMessage(themes.error) : null} onRetry={() => void themes.refetch()}
         isEmpty={(themes.data ?? []).length === 0} emptyTitle="No themes yet.">
         <Table head={<tr><Th>Theme</Th><Th>Colours</Th><Th>Watermark</Th><Th className="text-right">Actions</Th></tr>}>

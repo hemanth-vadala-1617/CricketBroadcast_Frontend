@@ -10,6 +10,7 @@ import ThemeToggle from '../../components/ThemeToggle'
 import { Badge, Button, Card, Field, ImageUpload, Input, Spinner } from '../../components/ui'
 import { normalise, type Prob, type ProbKey } from './winProb'
 import { PhotoPopupControl } from '../../components/PhotoPopupControl'
+import { ChannelBrandingControl } from '../../components/ChannelBrandingControl'
 import { CareerMilestoneControl } from '../../components/CareerMilestoneControl'
 import { AlertControl, DisclaimerControl, PitchReportControl, SubscriberControl } from '../../components/TextGraphicsControl'
 
@@ -197,6 +198,7 @@ export default function ProducerConsole() {
             <Card className="p-4"><PitchReportControl state={state} apply={apply} /></Card>
             <Card className="p-4"><SubscriberControl state={state} apply={apply} /></Card>
             <Card className="p-4"><DisclaimerControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><ChannelBrandingControl /></Card>
 
             <Card className="p-4">
               <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Win probability</h2>

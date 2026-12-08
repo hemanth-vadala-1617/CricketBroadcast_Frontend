@@ -1,6 +1,6 @@
 export interface CropArea { x: number; y: number; width: number; height: number }
 
-export type CropPresetName = 'teamLogo' | 'logo' | 'playerPhoto' | 'background' | 'watermark' | 'banner'
+export type CropPresetName = 'teamLogo' | 'logo' | 'playerPhoto' | 'background' | 'watermark' | 'banner' | 'channelLogo'
 
 export interface CropPreset {
   label: string
@@ -18,6 +18,7 @@ export interface CropPreset {
 export const CROP_PRESETS: Record<CropPresetName, CropPreset> = {
   teamLogo: { label: 'Team logo / flag', aspect: 1, round: true, maxSide: 512, type: 'image/png' },
   logo: { label: 'Logo', aspect: 1, maxSide: 512, type: 'image/png' },
+  channelLogo: { label: 'Channel logo', aspect: 1, round: true, maxSide: 512, type: 'image/png' },
   playerPhoto: { label: 'Player photo', aspect: 140 / 190, maxSide: 760, type: 'image/png' },
   background: { label: 'Background', aspect: 16 / 9, maxSide: 1920, type: 'image/jpeg' },
   watermark: { label: 'Watermark', aspect: 16 / 9, maxSide: 800, type: 'image/png' },
