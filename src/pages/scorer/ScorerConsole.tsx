@@ -13,6 +13,7 @@ import PreInnings from '../../components/scorer/PreInnings'
 import { AbsentHurtModal, CheatSheet, CompleteMatchModal, OversLostModal, PenaltyModal, PlayerPicker, RetireModal, ReviseModal, UndoModal } from '../../components/scorer/Dialogs'
 import { useScorer } from './useScorer'
 import { LineupToggle } from '../../components/scorer/LineupAirToggle'
+import PlacementPad from '../../components/scorer/PlacementPad'
 import SixMeterPad from '../../components/scorer/SixMeterPad'
 import ThemeToggle from '../../components/ThemeToggle'
 import NextPlayerPanel from '../../components/scorer/NextPlayerPanel'
@@ -178,6 +179,8 @@ export default function ScorerConsole() {
           </Group>
 
           {inProgress && state.lastBall?.kind === 'Six' && <SixMeterPad lastBall={state.lastBall} busy={sc.busy} onSet={(m) => void sc.sixDistance(m)} />}
+
+          {inProgress && state.lastBall && <PlacementPad key={state.lastBall.ballId} lastBall={state.lastBall} busy={sc.busy} onSet={(p) => void sc.placement(p)} />}
 
           <Group id="innings-match" title="Innings & match">
             <Button variant="secondary" disabled={sc.busy || !inProgress} onClick={() => setDlg('endInnings')}>End innings</Button>

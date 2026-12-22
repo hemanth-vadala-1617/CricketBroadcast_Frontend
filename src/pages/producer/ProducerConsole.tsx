@@ -10,6 +10,7 @@ import ThemeToggle from '../../components/ThemeToggle'
 import { Badge, Button, Card, Field, ImageUpload, Input, Spinner } from '../../components/ui'
 import { normalise, type Prob, type ProbKey } from './winProb'
 import { PhotoPopupControl } from '../../components/PhotoPopupControl'
+import { PollControl, ShoutoutControl, SocialsControl, SponsorsControl, StatsCardsControl, SuperChatControl } from '../../components/AudienceControls'
 import { ChannelBrandingControl } from '../../components/ChannelBrandingControl'
 import { CareerMilestoneControl } from '../../components/CareerMilestoneControl'
 import { AlertControl, DisclaimerControl, PitchReportControl, SubscriberControl } from '../../components/TextGraphicsControl'
@@ -198,6 +199,12 @@ export default function ProducerConsole() {
             <Card className="p-4"><PitchReportControl state={state} apply={apply} /></Card>
             <Card className="p-4"><SubscriberControl state={state} apply={apply} /></Card>
             <Card className="p-4"><DisclaimerControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><StatsCardsControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><SuperChatControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><ShoutoutControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><PollControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><SponsorsControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><SocialsControl state={state} apply={apply} /></Card>
             <Card className="p-4"><ChannelBrandingControl /></Card>
 
             <Card className="p-4">

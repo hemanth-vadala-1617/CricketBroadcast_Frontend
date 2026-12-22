@@ -51,6 +51,7 @@ export function useScorer(matchId: string, apply: (s: MatchState) => void) {
     startBreak: (kind: string, minutes: number | null) => run(() => api.post<MatchState>(`${m}/break`, { kind, minutes })),
     powerSurge: (start: boolean) => run(() => api.post<MatchState>(`${sc}/power-surge`, { start })),
     sixDistance: (meters: number | null) => run(() => api.post<MatchState>(`${sc}/six-distance`, { meters })),
+    placement: (p: { shotX: number | null; shotY: number | null; pitchX: number | null; pitchY: number | null }) => run(() => api.post<MatchState>(`${sc}/placement`, p)),
     swapStrike: () => run(() => api.post<MatchState>(`${sc}/swap-strike`)),
     newBatter: (playerId: string) => run(() => api.post<MatchState>(`${sc}/new-batter`, { playerId })),
     newBowler: (playerId: string, replaceMidOver = false) => run(() => api.post<MatchState>(`${sc}/new-bowler`, { playerId, replaceMidOver })),

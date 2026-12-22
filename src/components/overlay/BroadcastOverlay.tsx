@@ -16,6 +16,8 @@ import { MilestoneCard, useMilestones } from './MilestoneCard'
 import { NewBatterCard, useNewBatter } from './NewBatterCard'
 import { NewBowlerCard, useNewBowler } from './NewBowlerCard'
 import { CareerMilestoneCard } from './CareerMilestoneCard'
+import { ChatShoutoutCard, PollCard, SocialCard, SponsorStrip, SuperChatCard } from './AudienceCards'
+import { OverComparisonCard, PartnershipCard, PitchMapCard, WagonWheelCard } from './StatsCards'
 import { AlertBanner, DisclaimerBar, PitchCard, SubscriberCard } from './TextGraphics'
 import { OutBatterCard, useOutBatter } from './OutBatterCard'
 import { PhotoPopup } from './PhotoPopup'
@@ -166,6 +168,16 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         <Presence show={graphics.PitchReport?.isVisible === true} enter="pop"><PitchCard state={state} /></Presence>
         <Presence show={graphics.Subscriber?.isVisible === true} enter="pop"><SubscriberCard state={state} /></Presence>
         <Presence show={graphics.CareerMilestone?.isVisible === true} enter="pop"><CareerMilestoneCard state={state} /></Presence>
+        {/* Stats cards drawn from the live scoring data, and the audience graphics the producer types */}
+        <Presence show={inPlay && graphics.Partnership?.isVisible === true} enter="pop"><PartnershipCard state={state} /></Presence>
+        <Presence show={graphics.OverComparison?.isVisible === true} enter="pop"><OverComparisonCard state={state} /></Presence>
+        <Presence show={inPlay && graphics.WagonWheel?.isVisible === true} enter="pop"><WagonWheelCard state={state} /></Presence>
+        <Presence show={inPlay && graphics.PitchMap?.isVisible === true} enter="pop"><PitchMapCard state={state} /></Presence>
+        <Presence show={graphics.Poll?.isVisible === true} enter="up"><PollCard state={state} /></Presence>
+        <Presence show={graphics.SocialHandles?.isVisible === true} enter="up"><SocialCard state={state} /></Presence>
+        <Presence show={graphics.Sponsors?.isVisible === true} enter="up"><SponsorStrip state={state} /></Presence>
+        <Presence show={graphics.ChatShoutout?.isVisible === true} enter="up"><ChatShoutoutCard state={state} /></Presence>
+        <Presence show={graphics.SuperChat?.isVisible === true} enter="pop"><SuperChatCard state={state} /></Presence>
         <Presence show={graphics.Disclaimer?.isVisible === true} enter="up"><DisclaimerBar state={state} /></Presence>
         <Presence show={graphics.Alert?.isVisible === true} enter="pop"><AlertBanner state={state} /></Presence>
 

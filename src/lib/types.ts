@@ -83,13 +83,22 @@ export interface Batter {
   firstName: string; lastName: string; jerseyNumber: number; battingStyle: string; career: BatterCareer | null
 }
 export interface Bowler { playerId: string; name: string; shortName: string; photoUrl: string | null; overs: string; maidens: number; runs: number; wickets: number; economy: number }
+export interface PartnerShare { playerId: string; name: string; shortName: string; runs: number; balls: number }
+export interface Shot {
+  ballId: string; batterId: string; batterName: string; bowlerId: string; bowlerName: string; runs: number
+  kind: 'Dot' | 'Runs' | 'Four' | 'Six' | 'Wicket'
+  shotX: number | null; shotY: number | null; pitchX: number | null; pitchY: number | null
+}
+export interface InningsOvers { inningsNumber: number; teamShortName: string; color: string; overs: { over: number; runs: number; wickets: number }[] }
 export interface InningsState {
   inningsId: string; inningsNumber: number; status: 'NotStarted' | 'InProgress' | 'Completed'; isFollowOn: boolean
   battingTeam: TeamLite; bowlingTeam: TeamLite
   runs: number; wickets: number; overs: string; legalBalls: number; currentRunRate: number; extras: number
   target: number | null; runsRequired: number | null; ballsRemaining: number | null; requiredRunRate: number | null
   projectedScore: number; leadText: string | null; leadRuns: number | null
-  partnership: { runs: number; balls: number }
+  partnership: { runs: number; balls: number; batters?: PartnerShare[] }
+  /** Balls of this innings with a shot and/or pitch position entered (wagon wheel, pitch map). */
+  shots?: Shot[]
   freeHit: boolean; powerplay: boolean; newBallDue: boolean
   isSuperOver?: boolean; isDls?: boolean; oversLimit?: number; deadBalls?: number; hasManualFigures?: boolean
   /** Runs and wickets in the last five overs bowled (the current over included). */
@@ -99,7 +108,7 @@ export interface InningsState {
 }
 export interface InningsSummary { inningsNumber: number; teamShortName: string; runs: number; wickets: number; overs: string; isDeclared: boolean; text: string }
 export type BallKind = 'Dot' | 'Runs' | 'Four' | 'Six' | 'Wicket' | 'Wide' | 'NoBall' | 'Bye' | 'LegBye'
-export interface LastBall { ballId: string; label: string; kind: BallKind; runs: number; sixStreak?: number; fourStreak?: number; wicketStreak?: number; duckType?: 'Duck' | 'Golden' | 'Diamond' | null; duckName?: string | null; sixDistance?: number | null }
+export interface LastBall { shotX?: number | null; shotY?: number | null; pitchX?: number | null; pitchY?: number | null; ballId: string; label: string; kind: BallKind; runs: number; sixStreak?: number; fourStreak?: number; wicketStreak?: number; duckType?: 'Duck' | 'Golden' | 'Diamond' | null; duckName?: string | null; sixDistance?: number | null }
 /** The batter who has just been dismissed, with his final figures (the "OUT" card). id is new for every dismissal. */
 export interface OutBatter {
   id: string; playerId: string; name: string; shortName: string; photoUrl: string | null
@@ -116,7 +125,7 @@ export interface SessionFigures { session: number; runs: number; wickets: number
 export interface TestClock { day: number; session: number; oversLeftToday: string; oversLostToday: number; sessions?: SessionFigures[] }
 export interface WinProbability { home: number; draw: number; away: number }
 export interface GraphicVisibility { isVisible: boolean; payload: Record<string, unknown> | null }
-export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone'
+export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone' | 'SuperChat' | 'Poll' | 'ChatShoutout' | 'Sponsors' | 'SocialHandles' | 'Partnership' | 'OverComparison' | 'WagonWheel' | 'PitchMap'
 
 /** The stoppage in progress (strategic timeout, drinks break, lunch...). elapsedSeconds is as of when the server built this state. */
 export interface MatchBreak { kind: string; label: string; plannedSeconds: number; elapsedSeconds: number }
@@ -163,7 +172,7 @@ export interface MatchState {
   series?: SeriesInfo | null
   break?: MatchBreak | null
   innings: InningsState | null; previousInnings: InningsSummary[]; scorecard: InningsScorecard[]
-  lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; testClock: TestClock | null; winProbability: WinProbability
+  lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; overComparison?: InningsOvers[]; testClock: TestClock | null; winProbability: WinProbability
   lineups: Lineups
   graphics: Record<GraphicKey, GraphicVisibility>; actions: MatchActions
 }

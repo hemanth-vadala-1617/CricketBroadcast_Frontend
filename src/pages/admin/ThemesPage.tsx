@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ActionMenu, Button, Card, Checkbox, ColorField, Field, ImageUpload, Input, PageHeader, Table, Td, Th, Truncate } from '../../components/ui'
-import { errorMessage } from '../../lib/api'
+import { api, errorMessage } from '../../lib/api'
+import { BRANDING } from '../../lib/branding'
 import type { OverlayTheme, OverlayThemeInput } from '../../lib/types'
 import { keys, useSaveMutation, useThemes } from '../../hooks/queries'
 import { toast } from '../../store/useToast'
@@ -17,11 +18,22 @@ const blank: OverlayThemeInput = {
   backgroundUrl: null, logoUrl: null, watermarkUrl: null, watermarkText: null, useTeamColors: false,
 }
 
-/** A miniature scorebug painted with the chosen colours, so the admin sees the look before saving. */
-function ThemePreview({ theme }: { theme: Pick<OverlayThemeInput, 'primaryColor' | 'secondaryColor' | 'accentColor' | 'watermarkText' | 'backgroundUrl' | 'useTeamColors'> }) {
+/**
+ * A miniature of the overlay painted with the chosen colours, with YOUR channel logo (round badge beside LIVE) and watermark text
+ * (beside SUBSCRIBE), so the admin sees the look before saving. The channel setting wins over the theme's own, as on air.
+ */
+function ThemePreview({ theme }: { theme: Pick<OverlayThemeInput, 'primaryColor' | 'secondaryColor' | 'accentColor' | 'watermarkText' | 'watermarkUrl' | 'logoUrl' | 'backgroundUrl' | 'useTeamColors'> }) {
   // With "use team colours" each bar wears its team's colour (sample: India blue, Australia gold); otherwise both use the primary colour.
   const left = theme.useTeamColors ? '#1d4ed8' : theme.primaryColor
   const right = theme.useTeamColors ? '#facc15' : theme.primaryColor
+  const [channel, setChannel] = useState<{ logoUrl: string | null; channelName: string | null } | null>(null)
+  useEffect(() => {
+    let live = true
+    api.get<{ logoUrl: string | null; channelName: string | null }>('/api/branding').then((b) => { if (live) setChannel(b) }).catch(() => undefined)
+    return () => { live = false }
+  }, [])
+  const logo = channel?.logoUrl ?? theme.watermarkUrl ?? theme.logoUrl ?? BRANDING.logoUrl
+  const name = channel?.channelName?.trim() || theme.watermarkText?.trim() || BRANDING.channelName
   return (
     <div aria-label="Theme preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ background: theme.backgroundUrl ? `center / cover url(${assetUrl(theme.backgroundUrl)})` : '#1e293b' }}>
       <div className="flex items-stretch text-sm font-bold">
@@ -30,7 +42,17 @@ function ThemePreview({ theme }: { theme: Pick<OverlayThemeInput, 'primaryColor'
         <div className="flex-1 px-3 py-2 text-right" style={{ background: right, color: contrastText(right) }}>AUS <span className="text-xs">BOWLING</span></div>
       </div>
       <div className="flex justify-between px-3 py-1 text-xs font-bold" style={{ background: theme.secondaryColor, color: contrastText(theme.secondaryColor) }}>
-        <span>CRR: 9.93</span><span>P’SHIP: 41(22)</span><span style={{ color: theme.accentColor }}>{theme.watermarkText || 'LIVE'}</span>
+        <span>CRR: 9.93</span><span>P’SHIP: 41(22)</span>
+      </div>
+      <div className="flex items-center justify-between px-3 py-3">
+        <div className="flex items-center gap-2" data-testid="preview-watermark">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-slate-900"><span className="size-2 rounded-full bg-red-600" />SUBSCRIBE</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-white/70">{name}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white" style={{ color: '#fff' }}>● LIVE</span>
+          <img data-testid="preview-logo" src={assetUrl(logo)} alt="Channel logo" className="size-9 rounded-full bg-white object-contain" />
+        </div>
       </div>
     </div>
   )
