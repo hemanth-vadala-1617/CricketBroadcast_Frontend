@@ -108,5 +108,9 @@ export const api = {
 }
 
 export function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : 'Something went wrong.'
+  const message = e instanceof Error ? e.message : 'Something went wrong.'
+  // The page is newer than the API that is running: say what to do instead of listing every key.
+  const unknown = /^Unknown graphic '([^']+)'/.exec(message)
+  if (unknown) return `The API running on this computer is out of date and does not know "${unknown[1]}" yet. Restart the API (stop it and run it again), then try again.`
+  return message
 }
