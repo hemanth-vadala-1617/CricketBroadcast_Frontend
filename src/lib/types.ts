@@ -89,6 +89,12 @@ export interface Shot {
   kind: 'Dot' | 'Runs' | 'Four' | 'Six' | 'Wicket'
   shotX: number | null; shotY: number | null; pitchX: number | null; pitchY: number | null
 }
+export interface Matchup {
+  batterId: string; batterName: string; batterShortName: string; bowlerId: string; bowlerName: string; bowlerShortName: string
+  runs: number; balls: number; dots: number; fours: number; sixes: number; outs: number
+  chips: { label: string; kind: string }[]
+}
+export interface WinEstimate { available: boolean; battingShortName: string; bowlingShortName: string; battingPercent: number; history: number[] }
 export interface InningsOvers { inningsNumber: number; teamShortName: string; color: string; overs: { over: number; runs: number; wickets: number }[] }
 export interface InningsState {
   inningsId: string; inningsNumber: number; status: 'NotStarted' | 'InProgress' | 'Completed'; isFollowOn: boolean
@@ -99,6 +105,7 @@ export interface InningsState {
   partnership: { runs: number; balls: number; batters?: PartnerShare[] }
   /** Balls of this innings with a shot and/or pitch position entered (wagon wheel, pitch map). */
   shots?: Shot[]
+  matchups?: Matchup[]
   freeHit: boolean; powerplay: boolean; newBallDue: boolean
   isSuperOver?: boolean; isDls?: boolean; oversLimit?: number; deadBalls?: number; hasManualFigures?: boolean
   /** Runs and wickets in the last five overs bowled (the current over included). */
@@ -125,7 +132,7 @@ export interface SessionFigures { session: number; runs: number; wickets: number
 export interface TestClock { day: number; session: number; oversLeftToday: string; oversLostToday: number; sessions?: SessionFigures[] }
 export interface WinProbability { home: number; draw: number; away: number }
 export interface GraphicVisibility { isVisible: boolean; payload: Record<string, unknown> | null }
-export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone' | 'SuperChat' | 'Poll' | 'ChatShoutout' | 'Sponsors' | 'SocialHandles' | 'Partnership' | 'OverComparison' | 'WagonWheel' | 'PitchMap'
+export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone' | 'SuperChat' | 'Poll' | 'ChatShoutout' | 'Sponsors' | 'SocialHandles' | 'Partnership' | 'OverComparison' | 'WagonWheel' | 'PitchMap' | 'HeadToHead' | 'WinWorm' | 'ScorecardFow' | 'MatchSummary'
 
 /** The stoppage in progress (strategic timeout, drinks break, lunch...). elapsedSeconds is as of when the server built this state. */
 export interface MatchBreak { kind: string; label: string; plannedSeconds: number; elapsedSeconds: number }
@@ -172,7 +179,7 @@ export interface MatchState {
   series?: SeriesInfo | null
   break?: MatchBreak | null
   innings: InningsState | null; previousInnings: InningsSummary[]; scorecard: InningsScorecard[]
-  lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; overComparison?: InningsOvers[]; testClock: TestClock | null; winProbability: WinProbability
+  lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; overComparison?: InningsOvers[]; winEstimate?: WinEstimate; testClock: TestClock | null; winProbability: WinProbability
   lineups: Lineups
   graphics: Record<GraphicKey, GraphicVisibility>; actions: MatchActions
 }

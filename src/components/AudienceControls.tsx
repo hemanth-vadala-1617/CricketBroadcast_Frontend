@@ -8,7 +8,7 @@ import { Badge, Button, Field, ImageUpload, Input } from './ui'
 import { PLATFORMS } from './overlay/AudienceCards'
 
 /** Show / hide one graphic with a payload; `seconds` takes it down again by itself. */
-function useAir(state: MatchState, apply: (s: MatchState) => void, key: GraphicKey, title: string) {
+export function useAir(state: MatchState, apply: (s: MatchState) => void, key: GraphicKey, title: string) {
   const onAir = state.graphics[key]?.isVisible === true
   const [busy, setBusy] = useState<'show' | 'timed' | 'hide' | null>(null)
   const timer = useRef<number>(0)

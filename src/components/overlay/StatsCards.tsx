@@ -1,8 +1,8 @@
 import type { InningsOvers, MatchState, Shot } from '../../lib/types'
 
-const shadow = 'drop-shadow(0 18px 36px rgba(0,0,0,.6))'
-const panel = (state: MatchState) => ({ border: `3px solid ${state.theme.accentColor}`, borderRadius: 16, overflow: 'hidden', background: `linear-gradient(160deg, color-mix(in srgb, ${state.theme.primaryColor} 55%, #04102e), #04102e 75%)` })
-const header = (state: MatchState) => ({ padding: '6px 24px', background: state.theme.accentColor, color: '#000', fontSize: 28, fontWeight: 700, letterSpacing: 5 } as const)
+export const shadow = 'drop-shadow(0 18px 36px rgba(0,0,0,.6))'
+export const panel = (state: MatchState) => ({ border: `3px solid ${state.theme.accentColor}`, borderRadius: 16, overflow: 'hidden', background: `linear-gradient(160deg, color-mix(in srgb, ${state.theme.primaryColor} 55%, #04102e), #04102e 75%)` })
+export const header = (state: MatchState) => ({ padding: '6px 24px', background: state.theme.accentColor, color: '#000', fontSize: 28, fontWeight: 700, letterSpacing: 5 } as const)
 const fmt = (n: number | null | undefined) => (n == null || !Number.isFinite(n) ? '–' : n.toFixed(2))
 
 /** The current partnership with each batter's share, and how the run rate compares (current, required, projected). */
