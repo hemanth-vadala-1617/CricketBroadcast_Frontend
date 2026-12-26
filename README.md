@@ -8,10 +8,13 @@ React 19 + Vite + TypeScript + Tailwind 4 + TanStack Query + zustand + SignalR. 
 | `/` | everyone | goes to the staff dashboard (`/admin`), via sign-in if needed |
 | `/overlay/:id` | **OBS Browser Source** (no login) | transparent 1920×1080 TV scorebug. `?bg=1` paints the stadium/pitch for previews, `?debug=1` shows the connection state |
 | `/scorer/:id` | Scorer/Admin | ball-by-ball scoring console (keyboard shortcuts: `0–6`, `W`, `D`, `N`, `B`, `L`, `S`, `Ctrl+Z`) |
-| `/producer/:id` | Producer/Scorer/Admin | show/hide graphics, banner, win-probability, preview |
+| `/producer/:id` | Producer/Scorer/Admin | show/hide every graphic (core, broadcast, audience and match-data cards), banner, win probability, channel logo and watermark, preview |
 | `/admin/*` | staff | dashboard, matches (setup → squads → toss → start), tournaments, teams, players, venues, match rules, overlay themes |
 
 The server owns all cricket maths. The UI renders the versioned `MatchState` it receives over SignalR (`src/lib/liveMatch.ts`: one shared connection, version guard, resync on reconnect and every 30 s).
+
+## Graphics on the overlay
+Beyond the scorebug, batter and bowler cards: team line-ups, photos, session summary, disclaimer, pitch report, subscriber ribbon, alerts and career milestones; audience cards (super chat, poll, chat shout-out, sponsor strip, social handles); and match-data cards — partnership, over comparison, wagon wheel, pitch map, **head to head**, **run-rate worm with win probability**, **scorecard with fall of wickets** and **match summary** (result, scores, player of the match, top performers). The scorer console has a shot-and-pitch pad that feeds the wagon wheel and pitch map. Cards live in `src/components/overlay` (`StatsCards.tsx`, `DataCards.tsx`, …) and are controlled from the producer console (`AudienceControls.tsx`, `DataCardsControl.tsx`). If the producer page says "Unknown graphic", the API is older than the page: restart the API.
 
 ## Run
 ```powershell
