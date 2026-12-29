@@ -11,6 +11,8 @@ import { Badge, Button, Card, Field, ImageUpload, Input, Spinner } from '../../c
 import { normalise, type Prob, type ProbKey } from './winProb'
 import { PhotoPopupControl } from '../../components/PhotoPopupControl'
 import { DataCardsControl } from '../../components/DataCardsControl'
+import { DecisionControl } from '../../components/DecisionControl'
+import { PlayerIntroControl } from '../../components/PlayerIntroControl'
 import { PollControl, ShoutoutControl, SocialsControl, SponsorsControl, StatsCardsControl, SuperChatControl } from '../../components/AudienceControls'
 import { ChannelBrandingControl } from '../../components/ChannelBrandingControl'
 import { CareerMilestoneControl } from '../../components/CareerMilestoneControl'
@@ -202,6 +204,8 @@ export default function ProducerConsole() {
             <Card className="p-4"><DisclaimerControl state={state} apply={apply} /></Card>
             <Card className="p-4"><StatsCardsControl state={state} apply={apply} /></Card>
             <Card className="p-4"><DataCardsControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><DecisionControl state={state} apply={apply} /></Card>
+            <Card className="p-4"><PlayerIntroControl state={state} apply={apply} /></Card>
             <Card className="p-4"><SuperChatControl state={state} apply={apply} /></Card>
             <Card className="p-4"><ShoutoutControl state={state} apply={apply} /></Card>
             <Card className="p-4"><PollControl state={state} apply={apply} /></Card>

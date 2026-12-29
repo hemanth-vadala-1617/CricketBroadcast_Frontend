@@ -1,5 +1,11 @@
 ﻿# Cricket Broadcast Stream — UI
 
+[![CI](https://github.com/hemanth-vadala-1617/CricketBroadcast_Frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/hemanth-vadala-1617/CricketBroadcast_Frontend/actions/workflows/ci.yml)
+
+![TV overlay with the scorebug, this over, last wicket, batter and bowler cards over a stadium](docs/overlay.jpg)
+
+*The live overlay at 1920×1080, with a sample score. The stadium is the `?bg=1` preview background; in OBS the overlay is transparent.*
+
 React 19 + Vite + TypeScript + Tailwind 4 + TanStack Query + zustand + SignalR. One app, role-based screens:
 
 | Route | Who | What |

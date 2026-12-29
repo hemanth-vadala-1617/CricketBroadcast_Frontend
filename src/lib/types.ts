@@ -16,6 +16,8 @@ export interface Player {
   jerseyNumber: number; battingStyle: string; bowlingStyle: string; playerRole: PlayerRole; isActive: boolean
   careerLabel: string; careerMatches: number | null; careerRuns: number | null; careerAverage: number | null
   careerStrikeRate: number | null; careerFifties: number | null; careerHundreds: number | null
+  /** Comma separated short phrases for the player introduction ("Chasing targets, Drives through the covers"). */
+  strengths?: string; weaknesses?: string
 }
 export type PlayerInput = Omit<Player, 'id' | 'currentTeamName'>
 
@@ -29,6 +31,8 @@ export interface Tournament {
   defaultMatchRulesId: string | null; overlayThemeId: string | null
   /** Tournament = many teams; Series = two teams playing seriesMatches matches. */
   kind: CompetitionKind; seriesMatches: number | null; seriesTeamAId: string | null; seriesTeamBId: string | null
+  /** A mixed series: how many Tests, ODIs and T20s (seriesMatches is their total). All empty for a one-format series. */
+  seriesTests?: number | null; seriesOdis?: number | null; seriesT20s?: number | null
   /** Read only: the series score (null for a tournament). */
   standing?: SeriesStanding | null
 }
@@ -132,7 +136,7 @@ export interface SessionFigures { session: number; runs: number; wickets: number
 export interface TestClock { day: number; session: number; oversLeftToday: string; oversLostToday: number; sessions?: SessionFigures[] }
 export interface WinProbability { home: number; draw: number; away: number }
 export interface GraphicVisibility { isVisible: boolean; payload: Record<string, unknown> | null }
-export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone' | 'SuperChat' | 'Poll' | 'ChatShoutout' | 'Sponsors' | 'SocialHandles' | 'Partnership' | 'OverComparison' | 'WagonWheel' | 'PitchMap' | 'HeadToHead' | 'WinWorm' | 'ScorecardFow' | 'MatchSummary'
+export type GraphicKey = 'Scorebug' | 'BatterCards' | 'BowlerCard' | 'Timeline' | 'WinProbability' | 'FullScorecard' | 'Banner' | 'TeamLineup' | 'Photo' | 'SessionSummary' | 'Disclaimer' | 'PitchReport' | 'Subscriber' | 'Alert' | 'CareerMilestone' | 'SuperChat' | 'Poll' | 'ChatShoutout' | 'Sponsors' | 'SocialHandles' | 'Partnership' | 'OverComparison' | 'WagonWheel' | 'PitchMap' | 'HeadToHead' | 'WinWorm' | 'ScorecardFow' | 'MatchSummary' | 'Review' | 'ImpactPlayer' | 'PlayerIntro'
 
 /** The stoppage in progress (strategic timeout, drinks break, lunch...). elapsedSeconds is as of when the server built this state. */
 export interface MatchBreak { kind: string; label: string; plannedSeconds: number; elapsedSeconds: number }
@@ -165,8 +169,25 @@ export interface InningsScorecard {
 export interface LineupPlayer {
   playerId: string; firstName: string; lastName: string; displayName: string; photoUrl: string | null
   isCaptain: boolean; isWicketKeeper: boolean; battingOrder: number
+  role?: string; strengths?: string[]; weaknesses?: string[]
+  jerseyNumber?: number; battingStyle?: string; bowlingStyle?: string
+  careerLabel?: string; careerMatches?: number | null; careerRuns?: number | null; careerAverage?: number | null; careerStrikeRate?: number | null; careerHundreds?: number | null
 }
-export interface Lineup { team: TeamLite; players: LineupPlayer[] }
+export interface Lineup { team: TeamLite; players: LineupPlayer[]; bench?: LineupPlayer[] }
+
+/** A decision review (DRS): the checks for its kind, the one being looked at, and the outcome once decided. */
+export interface DecisionReview {
+  id: string; teamId: string; teamName: string; teamShortName: string; kind: string; batterName: string | null; bowlerName: string | null
+  overText: string; inningsNumber: number; steps: string[]; stage: number; isDecided: boolean
+  finalCall: string | null; outcome: string | null; reviewLost: boolean
+}
+export interface ReviewsState { current: DecisionReview | null; teams: { teamId: string; shortName: string; left: number; total: number }[] }
+export interface SubstitutePlayer { playerId: string; name: string; shortName: string; photoUrl: string | null; role: string }
+export interface Substitution {
+  id: string; teamId: string; teamName: string; teamShortName: string; kind: 'Impact' | 'Concussion' | 'Fielder'
+  out: SubstitutePlayer | null; in: SubstitutePlayer; overText: string; inningsNumber: number
+}
+export interface SubstitutionsState { items: Substitution[]; impact: { teamId: string; shortName: string; left: number }[] }
 export interface Lineups { home: Lineup; away: Lineup }
 
 export interface MatchState {
@@ -181,6 +202,7 @@ export interface MatchState {
   innings: InningsState | null; previousInnings: InningsSummary[]; scorecard: InningsScorecard[]
   lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; overComparison?: InningsOvers[]; winEstimate?: WinEstimate; testClock: TestClock | null; winProbability: WinProbability
   lineups: Lineups
+  reviews?: ReviewsState; substitutions?: SubstitutionsState
   graphics: Record<GraphicKey, GraphicVisibility>; actions: MatchActions
 }
 

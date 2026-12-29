@@ -27,6 +27,7 @@ import { FeedPanel } from '../../components/scorer/FeedPanel'
 import { Panel } from '../../components/scorer/Panel'
 import { Image as ImageIcon, CalendarClock } from 'lucide-react'
 import { SessionSummaryControl } from '../../components/scorer/SessionSummaryControl'
+import { DecisionControl } from '../../components/DecisionControl'
 
 type Dlg = null | 'wicket' | 'editWicket' | 'edit' | 'undo' | 'retire' | 'penalty' | 'endInnings' | 'declare' | 'complete'
   | 'oversLost' | 'cheat' | 'changeBowler' | 'cancelInnings' | 'session' | 'absent' | 'revise' | 'manual' | 'manualReset'
@@ -181,6 +182,10 @@ export default function ScorerConsole() {
           {inProgress && state.lastBall?.kind === 'Six' && <SixMeterPad lastBall={state.lastBall} busy={sc.busy} onSet={(m) => void sc.sixDistance(m)} />}
 
           {inProgress && state.lastBall && <PlacementPad key={state.lastBall.ballId} lastBall={state.lastBall} busy={sc.busy} onSet={(p) => void sc.placement(p)} />}
+
+          <Panel id="drs-substitutes" title="Review and substitutes">
+            <div className="pt-1"><DecisionControl state={state} apply={apply} /></div>
+          </Panel>
 
           <Group id="innings-match" title="Innings & match">
             <Button variant="secondary" disabled={sc.busy || !inProgress} onClick={() => setDlg('endInnings')}>End innings</Button>

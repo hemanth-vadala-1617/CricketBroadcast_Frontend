@@ -17,6 +17,8 @@ import { NewBatterCard, useNewBatter } from './NewBatterCard'
 import { NewBowlerCard, useNewBowler } from './NewBowlerCard'
 import { CareerMilestoneCard } from './CareerMilestoneCard'
 import { ChatShoutoutCard, PollCard, SocialCard, SponsorStrip, SuperChatCard } from './AudienceCards'
+import { ImpactPlayerCard, ReviewCard } from './DecisionCards'
+import { PlayerIntroCard } from './PlayerIntroCard'
 import { HeadToHeadCard, MatchSummaryCard, ScorecardFowCard, WinWormCard } from './DataCards'
 import { OverComparisonCard, PartnershipCard, PitchMapCard, WagonWheelCard } from './StatsCards'
 import { AlertBanner, DisclaimerBar, PitchCard, SubscriberCard } from './TextGraphics'
@@ -178,6 +180,9 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         <Presence show={graphics.WinWorm?.isVisible === true} enter="pop"><WinWormCard state={state} /></Presence>
         <Presence show={graphics.ScorecardFow?.isVisible === true} enter="pop"><ScorecardFowCard state={state} /></Presence>
         <Presence show={graphics.MatchSummary?.isVisible === true} enter="pop"><MatchSummaryCard state={state} /></Presence>
+        <Presence show={graphics.Review?.isVisible === true && !!state.reviews?.current} enter="pop"><ReviewCard state={state} /></Presence>
+        <Presence show={graphics.ImpactPlayer?.isVisible === true && !!state.substitutions?.items.length} enter="pop"><ImpactPlayerCard state={state} /></Presence>
+        <Presence show={graphics.PlayerIntro?.isVisible === true} enter="pop"><PlayerIntroCard state={state} /></Presence>
         <Presence show={graphics.Poll?.isVisible === true} enter="up"><PollCard state={state} /></Presence>
         <Presence show={graphics.SocialHandles?.isVisible === true} enter="up"><SocialCard state={state} /></Presence>
         <Presence show={graphics.Sponsors?.isVisible === true} enter="up"><SponsorStrip state={state} /></Presence>

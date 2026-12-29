@@ -20,6 +20,7 @@ const blank: PlayerInput = {
   currentTeamId: null, firstName: '', lastName: '', displayName: '', shortName: '', photoUrl: null,
   jerseyNumber: 0, battingStyle: '', bowlingStyle: '', playerRole: 'Batter', isActive: true,
   careerLabel: '', careerMatches: null, careerRuns: null, careerAverage: null, careerStrikeRate: null, careerFifties: null, careerHundreds: null,
+  strengths: '', weaknesses: '',
 }
 
 // Optional numeric field: empty means "not entered" (null), so the overlay card leaves that row out.
@@ -31,7 +32,7 @@ function OptionalNumber({ id, value, onChange, step }: { id: string; value: numb
 export function PlayerModal({ player, defaultTeamId, onClose }: { player: Player | null; defaultTeamId: string; onClose: () => void }) {
   const teams = useTeams()
   const [form, setForm] = useState<PlayerInput>(player
-    ? { currentTeamId: player.currentTeamId, firstName: player.firstName, lastName: player.lastName, displayName: player.displayName, shortName: player.shortName, photoUrl: player.photoUrl, jerseyNumber: player.jerseyNumber, battingStyle: player.battingStyle, bowlingStyle: player.bowlingStyle, playerRole: player.playerRole, isActive: player.isActive, careerLabel: player.careerLabel, careerMatches: player.careerMatches, careerRuns: player.careerRuns, careerAverage: player.careerAverage, careerStrikeRate: player.careerStrikeRate, careerFifties: player.careerFifties, careerHundreds: player.careerHundreds }
+    ? { currentTeamId: player.currentTeamId, firstName: player.firstName, lastName: player.lastName, displayName: player.displayName, shortName: player.shortName, photoUrl: player.photoUrl, jerseyNumber: player.jerseyNumber, battingStyle: player.battingStyle, bowlingStyle: player.bowlingStyle, playerRole: player.playerRole, isActive: player.isActive, careerLabel: player.careerLabel, careerMatches: player.careerMatches, careerRuns: player.careerRuns, careerAverage: player.careerAverage, careerStrikeRate: player.careerStrikeRate, careerFifties: player.careerFifties, careerHundreds: player.careerHundreds, strengths: player.strengths ?? '', weaknesses: player.weaknesses ?? '' }
     : { ...blank, currentTeamId: defaultTeamId || null })
   const [error, setError] = useState<string | null>(null)
   const save = useSaveMutation<PlayerInput>('/api/players', [keys.players, keys.teams])
@@ -78,6 +79,14 @@ export function PlayerModal({ player, defaultTeamId, onClose }: { player: Player
           <Field label="Strike rate">{(id) => <OptionalNumber id={id} step="0.1" value={form.careerStrikeRate} onChange={(n) => set('careerStrikeRate', n)} />}</Field>
           <Field label="50s">{(id) => <OptionalNumber id={id} value={form.careerFifties} onChange={(n) => set('careerFifties', n)} />}</Field>
           <Field label="100s">{(id) => <OptionalNumber id={id} value={form.careerHundreds} onChange={(n) => set('careerHundreds', n)} />}</Field>
+        </FormGrid>
+      </fieldset>
+      <fieldset className="rounded-lg border border-slate-200 p-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Strengths and weaknesses (optional)</legend>
+        <p className="mb-3 text-xs text-slate-500">Shown under this player's card when the playing XI rolls out. Short phrases separated by commas; the first of each is shown.</p>
+        <FormGrid>
+          <Field label="Strengths" hint="e.g. Chasing targets, Strong against spin">{(id) => <Input id={id} maxLength={300} value={form.strengths ?? ''} onChange={(e) => set('strengths', e.target.value)} />}</Field>
+          <Field label="Weaknesses" hint="e.g. Outswing outside off">{(id) => <Input id={id} maxLength={300} value={form.weaknesses ?? ''} onChange={(e) => set('weaknesses', e.target.value)} />}</Field>
         </FormGrid>
       </fieldset>
       <ImageUpload label="Photo" preset="playerPhoto" value={form.photoUrl} onChange={(v) => set('photoUrl', v)} hint="A transparent PNG cut-out (head and shoulders) looks best on the overlay cards. Max 5 MB." />

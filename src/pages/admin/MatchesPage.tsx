@@ -11,6 +11,7 @@ import { nextStep } from './nextStep'
 import { rowClick } from './rowClick'
 import MatchViewModal from './MatchViewModal'
 import FeedImportModal from './FeedImportModal'
+import { seriesPlan } from '../../lib/series'
 import { DeleteDialog, EntityModal, FormGrid, ListCard } from './AdminKit'
 import { useDebounced, useDeleteFlow, useIsAdmin } from './adminHooks'
 import { applyTournament, emptyMatchForm, fromSummary, pickTeam, seriesTeams, toCreateInput, validateMatchForm, type MatchFormValues } from './matchForm'
@@ -48,6 +49,7 @@ function MatchModal({ match, onClose }: { match: MatchSummary | null; onClose: (
   const pair = seriesTeams(tournament)
   const activeTeams = (teams.data ?? []).filter((t) => t.isActive && (!pair || pair.includes(t.id)))
   const seriesMatches = pair ? tournament?.seriesMatches ?? 0 : 0
+  const plan = pair ? seriesPlan(tournament?.seriesTests ?? 0, tournament?.seriesOdis ?? 0, tournament?.seriesT20s ?? 0) : []   // empty for a one-format series
   // numbers already used by other matches of the series (this match keeps its own)
   const seriesList = useMatches({ tournamentId: pair ? form.tournamentId : undefined })
   const taken = new Set(pair ? (seriesList.data ?? []).filter((m) => m.id !== match?.id && m.status !== 'Cancelled' && m.tournamentId === form.tournamentId).map((m) => m.seriesMatchNumber).filter((n): n is number => !!n) : [])
@@ -69,7 +71,7 @@ function MatchModal({ match, onClose }: { match: MatchSummary | null; onClose: (
               <Select id={id} value={form.seriesMatchNumber} onChange={(e) => set('seriesMatchNumber', e.target.value)}>
                 <option value="">Next free</option>
                 {Array.from({ length: seriesMatches }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={String(n)} disabled={taken.has(n)}>{`Match ${n}${taken.has(n) ? ' (already scheduled)' : ''}`}</option>
+                  <option key={n} value={String(n)} disabled={taken.has(n)}>{`Match ${n}${plan[n - 1] ? ` · ${plan[n - 1]!.label}` : ''}${taken.has(n) ? ' (already scheduled)' : ''}`}</option>
                 ))}
               </Select>
             )}

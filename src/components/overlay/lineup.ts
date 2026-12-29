@@ -48,10 +48,17 @@ export function selectedLineup(state: MatchState): Lineup | null {
 const GAP = 22
 const AREA_H = 900
 
+/** True when any player on air has strengths or weaknesses to show: each card then grows a strip under the name. */
+export function showsTraits(lineups: Lineup[]): boolean {
+  return lineups.some((l) => l.players.some((p) => (p.strengths?.length ?? 0) > 0 || (p.weaknesses?.length ?? 0) > 0))
+}
+/** Height of that strip, as a share of the card width. */
+export const TRAITS_SHARE = 0.34
+
 /** Card width so that every row fits the 1080 px canvas under the header (fewer rows = bigger cards). */
-export function cardWidth(rows: number): number {
+export function cardWidth(rows: number, traits = false): number {
   if (rows <= 0) return 0
-  const fit = Math.floor((AREA_H - (rows - 1) * GAP) / rows / 1.46)
+  const fit = Math.floor((AREA_H - (rows - 1) * GAP) / rows / (1.46 + (traits ? TRAITS_SHARE : 0)))
   return Math.min(rows === 1 ? 320 : 300, fit)
 }
 export const CARD_GAP = GAP
@@ -60,9 +67,9 @@ export const CARD_GAP = GAP
 export const BOTH_GAP = 14
 const BOTH_AREA_H = 864          // 1080 minus the header and the team labels
 const BOTH_SIDE_W = 880          // (1920 - 2 * 60 margin - 40 between) / 2
-export function cardWidthBoth(rows: number): number {
+export function cardWidthBoth(rows: number, traits = false): number {
   if (rows <= 0) return 0
-  const byHeight = Math.floor((BOTH_AREA_H - (rows - 1) * BOTH_GAP) / rows / 1.46)
+  const byHeight = Math.floor((BOTH_AREA_H - (rows - 1) * BOTH_GAP) / rows / (1.46 + (traits ? TRAITS_SHARE : 0)))
   const byWidth = Math.floor((BOTH_SIDE_W - 3 * BOTH_GAP) / 4)
   return Math.min(byHeight, byWidth, 230)
 }

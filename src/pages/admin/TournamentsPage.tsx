@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, Eye, Pencil, Plus, Swords, Trash2, Trophy } from 'lucide-react'
-import { ActionMenu, Badge, Button, Field, FilterBar, ImageUpload, Input, NumberInput, PageHeader, SearchBox, Select, Table, Td, Textarea, Th, Truncate } from '../../components/ui'
-import { errorMessage } from '../../lib/api'
+import { ActionMenu, Badge, Button, Checkbox, Field, FilterBar, ImageUpload, Input, NumberInput, PageHeader, SearchBox, Select, Table, Td, Textarea, Th, Truncate } from '../../components/ui'
+import { api, errorMessage } from '../../lib/api'
+import { legacyCounts, seriesPlan, seriesSummary } from '../../lib/series'
 import type { CompetitionKind, MatchFormat, Tournament, TournamentInput } from '../../lib/types'
 import { keys, useRules, useSaveMutation, useTeams, useThemes, useTournaments } from '../../hooks/queries'
 import { toast } from '../../store/useToast'
@@ -26,11 +27,19 @@ function TournamentModal({ tournament, initialKind = 'Tournament', onClose }: { 
     status: tournament?.status ?? 'Upcoming', description: tournament?.description ?? '', logoUrl: tournament?.logoUrl ?? null,
     defaultMatchRulesId: tournament?.defaultMatchRulesId ?? '', overlayThemeId: tournament?.overlayThemeId ?? '',
     kind: (tournament?.kind ?? initialKind) as CompetitionKind, seriesMatches: tournament?.seriesMatches ?? 3,
+    ...(() => {
+      const c = tournament?.seriesTests != null || tournament?.seriesOdis != null || tournament?.seriesT20s != null
+        ? { tests: tournament?.seriesTests ?? 0, odis: tournament?.seriesOdis ?? 0, t20s: tournament?.seriesT20s ?? 0 }
+        : legacyCounts((tournament?.format ?? 'ODI') as MatchFormat, tournament?.seriesMatches ?? 3)
+      return { seriesTests: c.tests, seriesOdis: c.odis, seriesT20s: c.t20s }
+    })(),
+    createMatchesNow: true,
     seriesTeamAId: tournament?.seriesTeamAId ?? '', seriesTeamBId: tournament?.seriesTeamBId ?? '',
     }
   })
   const teams = useTeams()
   const isSeries = form.kind === 'Series'
+  const plan = seriesPlan(form.seriesTests, form.seriesOdis, form.seriesT20s)
   const noun = isSeries ? 'series' : 'tournament'
   const [error, setError] = useState<string | null>(null)
   const save = useSaveMutation<TournamentInput>('/api/tournaments', [keys.tournaments])
@@ -44,18 +53,28 @@ function TournamentModal({ tournament, initialKind = 'Tournament', onClose }: { 
     if (isSeries) {
       if (!form.seriesTeamAId || !form.seriesTeamBId) return setError('Choose the two teams of the series.')
       if (form.seriesTeamAId === form.seriesTeamBId) return setError('The two teams must be different.')
-      if (!(form.seriesMatches >= 1 && form.seriesMatches <= 15)) return setError('A series has between 1 and 15 matches.')
+      if (plan.length < 1 || plan.length > 15) return setError('A series has between 1 and 15 matches in total.')
     }
     setError(null)
     const body: TournamentInput = {
       name: form.name.trim(), shortName: form.shortName.trim(), season: form.season.trim(), format: form.format,
       startDate: toIso(form.startDate), endDate: toIso(form.endDate), logoUrl: form.logoUrl, status: form.status,
       description: form.description.trim() || null, defaultMatchRulesId: form.defaultMatchRulesId || null, overlayThemeId: form.overlayThemeId || null,
-      kind: form.kind, seriesMatches: isSeries ? form.seriesMatches : null,
+      kind: form.kind, seriesMatches: isSeries ? plan.length : null,
+      seriesTests: isSeries ? form.seriesTests : null, seriesOdis: isSeries ? form.seriesOdis : null, seriesT20s: isSeries ? form.seriesT20s : null,
       seriesTeamAId: isSeries ? form.seriesTeamAId : null, seriesTeamBId: isSeries ? form.seriesTeamBId : null,
     }
     save.mutate({ id: tournament?.id, body }, {
-      onSuccess: () => { toast.success(`${isSeries ? 'Series' : 'Tournament'} ${tournament ? 'updated' : 'created'}.`); onClose() },
+      onSuccess: async (saved) => {
+        // a new series can have all its matches created straight away (venue and dates are set on each match later)
+        if (isSeries && form.createMatchesNow) {
+          try {
+            const made = await api.post<unknown[]>(`/api/matches/series/${(saved as Tournament).id}/create-matches`, {})
+            toast.success(`Series ${tournament ? 'updated' : 'created'} with ${made.length} new match${made.length === 1 ? '' : 'es'}.`)
+          } catch (e) { toast.error(`Series saved, but its matches could not be created: ${errorMessage(e)}`) }
+        } else toast.success(`${isSeries ? 'Series' : 'Tournament'} ${tournament ? 'updated' : 'created'}.`)
+        onClose()
+      },
       onError: (e) => setError(errorMessage(e)),
     })
   }
@@ -88,10 +107,20 @@ function TournamentModal({ tournament, initialKind = 'Tournament', onClose }: { 
               {(teams.data ?? []).filter((t) => t.id !== form.seriesTeamAId).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </Select>
           )}</Field>
-          <Field label="Number of matches" hint="e.g. 3 for a three-match ODI series.">
-            {(id) => <NumberInput id={id} grouped={false} min={1} max={15} value={form.seriesMatches} onValueChange={(n) => set('seriesMatches', n)} />}
-          </Field>
         </FormGrid>
+      )}
+      {isSeries && (
+        <fieldset className="rounded-lg border border-slate-200 p-3" data-testid="series-formats">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">How many matches of each format?</legend>
+          <FormGrid>
+            <Field label="Test matches" hint="5 days, 2 innings each">{(id) => <NumberInput id={id} grouped={false} min={0} max={15} value={form.seriesTests} onValueChange={(n) => set('seriesTests', n)} />}</Field>
+            <Field label="ODI matches" hint="50 overs">{(id) => <NumberInput id={id} grouped={false} min={0} max={15} value={form.seriesOdis} onValueChange={(n) => set('seriesOdis', n)} />}</Field>
+            <Field label="T20 matches" hint="20 overs">{(id) => <NumberInput id={id} grouped={false} min={0} max={15} value={form.seriesT20s} onValueChange={(n) => set('seriesT20s', n)} />}</Field>
+          </FormGrid>
+          <p className="mt-2 text-sm font-semibold text-slate-700" data-testid="series-total">{plan.length} match{plan.length === 1 ? '' : 'es'} in total{plan.length > 15 ? ' (the most a series can have is 15)' : ''}</p>
+          {plan.length > 0 && <p className="mt-1 text-xs text-slate-500" data-testid="series-plan">{plan.map((m) => m.label).join(' · ')}</p>}
+          <div className="mt-2"><Checkbox label="Create these matches now (venue, dates and squads can be set on each match afterwards)" checked={form.createMatchesNow} onChange={(e) => set('createMatchesNow', e.target.checked)} /></div>
+        </fieldset>
       )}
       <FormGrid>
         <Field label="Name">{(id) => <Input id={id} autoFocus value={form.name} placeholder={isSeries ? 'e.g. India tour of Australia' : 'e.g. Indian Premier League'} onChange={(e) => set('name', e.target.value)} />}</Field>
@@ -178,7 +207,7 @@ export default function TournamentsPage() {
                 <div className="text-xs text-slate-500">{t.shortName} · {t.season}</div>
                 {t.standing && <div className="mt-0.5 text-xs font-semibold text-emerald-700" data-testid="series-score">{t.standing.text}</div>}
               </Td>
-              <Td><div className="flex flex-wrap gap-1"><Badge tone={t.kind === 'Series' ? 'amber' : 'gray'}>{t.kind === 'Series' ? `Series · ${t.seriesMatches ?? '?'}` : 'Tournament'}</Badge><Badge tone="blue">{t.format}</Badge></div></Td>
+              <Td><div className="flex flex-wrap gap-1"><Badge tone={t.kind === 'Series' ? 'amber' : 'gray'}>{t.kind === 'Series' ? `Series · ${seriesSummary(t)}` : 'Tournament'}</Badge><Badge tone="blue">{t.format}</Badge></div></Td>
               <Td className="whitespace-nowrap text-xs">{day(t.startDate)} → {day(t.endDate)}</Td>
               <Td><Truncate text={ruleName(t.defaultMatchRulesId)} max="max-w-[9rem]" /></Td>
               <Td><Truncate text={themeName(t.overlayThemeId)} max="max-w-[9rem]" /></Td>
