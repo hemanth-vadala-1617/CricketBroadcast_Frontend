@@ -212,10 +212,10 @@ export default function AppShell() {
 
   const searchPill = (
     <button type="button" onClick={() => setSearching(true)} aria-label="Search pages and matches" data-tip={`Search pages, matches and teams (${shortcutLabel()})`}
-      className="flex min-h-10 min-w-0 items-center gap-2 rounded-full bg-slate-100 py-2 pl-3.5 pr-2 text-sm text-slate-600 transition hover:bg-slate-200 sm:w-44">
+      className="flex min-h-10 min-w-0 items-center gap-2 rounded-full bg-slate-100 py-2 pl-3.5 pr-2 text-sm text-slate-600 transition hover:bg-slate-200 sm:w-28 lg:w-44">
       <Search className="size-4 shrink-0" aria-hidden />
       <span className="hidden flex-1 truncate text-left sm:block">Search</span>
-      <kbd className="hidden rounded-md border border-slate-400 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 sm:block">{shortcutLabel()}</kbd>
+      <kbd className="hidden rounded-md border border-slate-400 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 lg:block">{shortcutLabel()}</kbd>
     </button>
   )
 
@@ -261,8 +261,8 @@ export default function AppShell() {
       <main id="main-content" tabIndex={-1} className="admin-frame thin-scroll scroll-pt-28 outline-none min-h-0 min-w-0 flex-1 overflow-y-auto bg-white">
         <div className="admin-topbar sticky top-0 z-20 hidden px-4 pt-4 md:block">
           <div className="flex min-h-16 items-center gap-3 rounded-3xl bg-white py-2.5 pl-6 pr-3 shadow-sm">
-            <p className="truncate text-lg font-bold text-slate-900">{section}</p>
-            <div className="flex min-w-0 flex-1 justify-center"><OnAirChip /></div>
+            <p className="min-w-0 flex-1 truncate text-lg font-bold text-slate-900 lg:flex-none">{section}</p>
+            <div className="hidden min-w-0 flex-1 justify-center lg:flex"><OnAirChip /></div>
             {searchPill}
             {isAdmin && (
               <Link to="/admin/matches?new=1" className="inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#f5c542] px-4 text-sm font-bold text-[#0c1838] transition hover:bg-[#ffd75e]">

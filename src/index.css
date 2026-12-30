@@ -25,6 +25,7 @@ html.dark { color-scheme: dark; }
 .dark body { background: #0b1220; color: #e2e8f0; }
 
 .dark .text-brand, .dark .hover\:text-brand:hover { color: #b4c4f2; }   /* navy links are unreadable on the dark surfaces */
+.dark .text-violet-700 { color: #c4b5fd; }
 /* surfaces */
 .dark .bg-white { background-color: #131c30; }
 .dark .bg-slate-50 { background-color: #182238; }
