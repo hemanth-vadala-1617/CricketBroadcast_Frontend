@@ -73,3 +73,19 @@ describe('saved scenes and pins', () => {
     expect(loadScenes()).toEqual([{ id: 'a', name: 'A', graphics: ['Scorebug'], hideOthers: true, key: null }])
   })
 })
+
+describe('one big card at a time', () => {
+  it('keeps only the first big card of a scene', () => {
+    const { steps } = planScene(scene(['Scorebug', 'MatchSummary', 'Poll', 'Timeline']), gfx({}))
+    expect(steps.map((s) => s.key)).toEqual(['Scorebug', 'MatchSummary', 'Timeline'])
+  })
+  it('takes a different big card down even when the scene does not hide the rest', () => {
+    const s = { ...scene(['Scorebug', 'WagonWheel']), hideOthers: false }
+    const { steps } = planScene(s, gfx({ Scorebug: true, FullScorecard: true, Sponsors: true }))
+    expect(steps).toEqual([{ key: 'FullScorecard', isVisible: false }, { key: 'WagonWheel', isVisible: true }])
+  })
+  it('counts a scene with two big cards as on air once its first one is', () => {
+    const sc = scene(['Scorebug', 'MatchSummary', 'Poll'])
+    expect(activeScene([sc], gfx({ Scorebug: true, MatchSummary: true }))).toBe(sc)
+  })
+})

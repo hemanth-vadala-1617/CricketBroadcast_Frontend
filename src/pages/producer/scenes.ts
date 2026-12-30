@@ -33,9 +33,19 @@ export const DEFAULT_SCENES: Scene[] = [
   { id: 'pp', name: 'Powerplay', graphics: ['Scorebug', 'BatterCards', 'BowlerCard', 'Partnership'], hideOthers: true, key: 2 },
   { id: 'mid', name: 'Middle overs', graphics: ['Scorebug', 'BatterCards', 'BowlerCard', 'Timeline'], hideOthers: true, key: 3 },
   { id: 'death', name: 'Death overs', graphics: ['Scorebug', 'BatterCards', 'WinProbability', 'WagonWheel'], hideOthers: true, key: 4 },
-  { id: 'break', name: 'Break', graphics: ['Scorebug', 'MatchSummary', 'Poll', 'SocialHandles'], hideOthers: true, key: 5 },
-  { id: 'result', name: 'Result', graphics: ['FullScorecard', 'MatchSummary', 'Sponsors'], hideOthers: true, key: 6 },
+  { id: 'break', name: 'Break', graphics: ['Scorebug', 'MatchSummary', 'Sponsors'], hideOthers: true, key: 5 },
+  { id: 'result', name: 'Result', graphics: ['FullScorecard', 'Sponsors'], hideOthers: true, key: 6 },
 ]
+/** The big cards that fill the middle of the picture. The server keeps one of them on air at a time (same list as GraphicsService.OneAtATime). */
+export const ONE_AT_A_TIME: GraphicKey[] = [
+  'FullScorecard', 'TeamLineup', 'Photo', 'SessionSummary', 'PitchReport', 'Subscriber', 'CareerMilestone', 'SuperChat', 'Poll', 'ChatShoutout',
+  'SocialHandles', 'Partnership', 'OverComparison', 'WagonWheel', 'PitchMap', 'HeadToHead', 'WinWorm', 'ScorecardFow', 'MatchSummary', 'Review', 'ImpactPlayer', 'PlayerIntro',
+]
+/** A scene's graphics with only its first big card kept, because two big cards cannot be on air together. */
+export function sceneGraphics(scene: Scene): GraphicKey[] {
+  let bigSeen = false
+  return scene.graphics.filter((k) => { if (!ONE_AT_A_TIME.includes(k)) return true; if (bigSeen) return false; bigSeen = true; return true })
+}
 export const DEFAULT_PINS: GraphicKey[] = ['Scorebug', 'BatterCards', 'BowlerCard', 'Timeline', 'Partnership', 'WagonWheel', 'HeadToHead', 'Poll', 'Sponsors']
 
 const SCENES_KEY = 'cs.scenes.v1'
@@ -83,10 +93,14 @@ export function showStep(key: GraphicKey, graphics: Graphics): Step | null {
 export function planScene(scene: Scene, graphics: Graphics): { steps: Step[]; skipped: GraphicKey[] } {
   const steps: Step[] = []
   const skipped: GraphicKey[] = []
-  if (scene.hideOthers) {
-    for (const g of SCENE_GRAPHICS) if (!scene.graphics.includes(g.key) && graphics[g.key]?.isVisible) steps.push({ key: g.key, isVisible: false })
+  const wanted = sceneGraphics(scene)
+  const bigWanted = wanted.find((k) => ONE_AT_A_TIME.includes(k))
+  for (const g of SCENE_GRAPHICS) {
+    if (wanted.includes(g.key) || !graphics[g.key]?.isVisible) continue
+    // a big card that is not in the scene comes down when the scene has its own, or when the scene hides everything else
+    if (scene.hideOthers || (bigWanted && ONE_AT_A_TIME.includes(g.key))) steps.push({ key: g.key, isVisible: false })
   }
-  for (const key of scene.graphics) {
+  for (const key of wanted) {
     if (graphics[key]?.isVisible) continue
     const step = showStep(key, graphics)
     if (step) steps.push(step); else skipped.push(key)
@@ -102,8 +116,8 @@ export function planClear(graphics: Graphics): Step[] {
 /** The scene on air right now: all its graphics are up, and (if it hides the rest) nothing else is. */
 export function activeScene(scenes: Scene[], graphics: Graphics): Scene | null {
   return scenes.find((s) => s.graphics.length > 0
-    && s.graphics.every((k) => graphics[k]?.isVisible)
-    && (!s.hideOthers || SCENE_GRAPHICS.every((g) => s.graphics.includes(g.key) || !graphics[g.key]?.isVisible))) ?? null
+    && sceneGraphics(s).every((k) => graphics[k]?.isVisible)
+    && (!s.hideOthers || SCENE_GRAPHICS.every((g) => sceneGraphics(s).includes(g.key) || !graphics[g.key]?.isVisible))) ?? null
 }
 
 export type Hotkey = { type: 'scene'; number: number } | { type: 'pin'; index: number } | { type: 'clear' } | { type: 'newest' }
