@@ -16,6 +16,9 @@ import { PlayerIntroControl } from '../../components/PlayerIntroControl'
 import { PollControl, ShoutoutControl, SocialsControl, SponsorsControl, StatsCardsControl, SuperChatControl } from '../../components/AudienceControls'
 import { ChannelBrandingControl } from '../../components/ChannelBrandingControl'
 import { CareerMilestoneControl } from '../../components/CareerMilestoneControl'
+import { ScenePanel } from './ScenePanel'
+import { QuickBar } from './QuickBar'
+import { graphicLabel, loadPins, loadScenes, parseHotkey, planClear, planScene, showStep, type Scene, type Step } from './scenes'
 import { AlertControl, DisclaimerControl, PitchReportControl, SubscriberControl } from '../../components/TextGraphicsControl'
 
 /** Time one team's XI needs to roll out card by card, plus a few seconds to read it (matches the overlay animation). */
@@ -30,6 +33,15 @@ const GRAPHICS: { key: GraphicKey; label: string; hint: string }[] = [
   { key: 'FullScorecard', label: 'Full scorecard', hint: 'Full-screen scorecard panel' },
   { key: 'SessionSummary', label: 'Session summary', hint: "Test matches: today's sessions (runs, overs, run rate)" },
 ]
+
+/** One keyboard listener on the page, always holding the newest handler. */
+function WindowKeys({ onKey }: { onKey: (e: KeyboardEvent) => void }) {
+  useEffect(() => {
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onKey])
+  return null
+}
 
 function PreviewFrame({ matchId }: { matchId: string }) {
   const box = useRef<HTMLDivElement>(null)
@@ -59,6 +71,9 @@ export default function ProducerConsole() {
   const [prob, setProb] = useState<Prob>({ home: 0, draw: 0, away: 0 })
   const synced = useRef(false)
   const sequence = useRef(0)
+  const [scenes, setScenes] = useState<Scene[]>(loadScenes)
+  const [pins, setPins] = useState<GraphicKey[]>(loadPins)
+  const shown = useRef<GraphicKey[]>([])
 
   // leaving the page cancels a running home-then-away sequence
   useEffect(() => () => { sequence.current++ }, [])
@@ -83,6 +98,46 @@ export default function ProducerConsole() {
   }
   const setGraphic = (key: GraphicKey, isVisible: boolean, payload?: Record<string, unknown>) =>
     run(key + isVisible, () => api.put<MatchState>(`/api/graphics/match/${matchId}/${key}`, { isVisible, payload }), `${key} ${isVisible ? 'on air' : 'hidden'}`)
+
+  /** Send graphic changes one after another and show the newest state after each, with one message at the end. */
+  async function runSteps(steps: Step[], ok: string) {
+    if (steps.length === 0) { toast.success('Already on air'); return }
+    setBusy('scene')
+    try {
+      for (const s of steps) {
+        apply(await api.put<MatchState>(`/api/graphics/match/${matchId}/${s.key}`, { isVisible: s.isVisible, payload: s.payload }))
+        shown.current = s.isVisible ? [...shown.current.filter((k) => k !== s.key), s.key] : shown.current.filter((k) => k !== s.key)
+      }
+      toast.success(ok)
+    } catch (e) { toast.error(errorMessage(e)) } finally { setBusy(null) }
+  }
+  const playScene = (s: Scene) => {
+    const { steps, skipped } = planScene(s, state.graphics)
+    if (skipped.length) toast.error(`${skipped.map(graphicLabel).join(', ')} not set up yet. Type it in below, then run the scene again.`)
+    return runSteps(steps, `${s.name} on air`)
+  }
+  const toggleGraphic = (key: GraphicKey) => {
+    if (state.graphics[key]?.isVisible) return runSteps([{ key, isVisible: false }], `${graphicLabel(key)} hidden`)
+    const step = showStep(key, state.graphics)
+    if (!step) { toast.error(`${graphicLabel(key)} is not set up yet. Type it in below first.`); return Promise.resolve() }
+    return runSteps([step], `${graphicLabel(key)} on air`)
+  }
+  const onKey = (e: KeyboardEvent) => {
+    const t = e.target instanceof HTMLElement ? e.target : null
+    const typing = !!t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.closest('[role="dialog"]') !== null)
+    const hk = parseHotkey(e, typing)
+    // Space on a focused button must still press that button
+    if (!hk || (hk.type === 'newest' && !!t && ['BUTTON', 'A'].includes(t.tagName)) || busy) return
+    e.preventDefault()
+    if (hk.type === 'scene') { const s = scenes.find((x) => x.key === hk.number); if (s) void playScene(s) }
+    else if (hk.type === 'pin') void toggleGraphic(pins[hk.index])
+    else if (hk.type === 'clear') void runSteps(planClear(state.graphics), 'Only the scorebug is on air')
+    else {
+      const last = [...shown.current].reverse().find((k) => state.graphics[k]?.isVisible)
+      if (last) void runSteps([{ key: last, isVisible: false }], `${graphicLabel(last)} hidden`)
+      else toast.success('Nothing to hide')
+    }
+  }
 
   const hasDraw = state.isTest
   const sum = prob.home + prob.draw + prob.away
@@ -120,6 +175,7 @@ export default function ProducerConsole() {
 
   return (
     <div className="min-h-full bg-[#f3f5fa] p-4 sm:p-6">
+      <WindowKeys onKey={onKey} />
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -139,6 +195,8 @@ export default function ProducerConsole() {
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div className="flex flex-col gap-4">
+            <ScenePanel graphics={state.graphics} scenes={scenes} setScenes={setScenes} busy={busy !== null} onPlay={(s) => void playScene(s)} />
+            <QuickBar graphics={state.graphics} pins={pins} setPins={setPins} onToggle={(k) => void toggleGraphic(k)} />
             <Card className="p-4">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-500">Player introduction (playing XI)<Badge tone={lineupOn ? 'green' : 'gray'}>{lineupOn ? 'ON AIR' : 'off'}</Badge></h2>
               <p className="mb-3 text-xs text-slate-500">The eleven player cards roll out one by one over the picture, as before an IPL match. Set the squads in Match setup first.</p>
