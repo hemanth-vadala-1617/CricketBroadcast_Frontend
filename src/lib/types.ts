@@ -2,8 +2,8 @@
 
 export type Role = 'SuperAdmin' | 'Admin' | 'Scorer' | 'Producer' | 'Viewer'
 
-export interface AuthUser { userId: string; email: string; roles: Role[] }
-export interface AuthResponse { token: string; refreshToken: string; userId: string; email: string; roles: Role[] }
+export interface AuthUser { userId: string; email: string; roles: Role[]; displayName?: string }
+export interface AuthResponse { token: string; refreshToken: string; userId: string; email: string; roles: Role[]; displayName?: string }
 
 export interface TeamLite { id: string; name: string; shortName: string; logoUrl: string | null; primaryColor: string | null; secondaryColor: string | null }
 export interface Team extends TeamLite { country: string; isActive: boolean; playerCount: number; tournamentIds?: string[] }

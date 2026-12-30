@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, Plus, Radio, Target } from 'lucide-react'
-import { Button, ErrorState, Select, Spinner, STATUS_TIPS, TeamBadge } from '../../components/ui'
+import { Button, ErrorState, Select, SkeletonCards, STATUS_TIPS, TeamBadge } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
 import { overlayUrl } from '../../lib/overlayUrl'
 import { cn, formatDateTime } from '../../lib/utils'
@@ -139,7 +139,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {all.isLoading ? <Spinner page /> : all.error ? <ErrorState message={errorMessage(all.error)} onRetry={() => void all.refetch()} /> : (
+      {all.isLoading ? <SkeletonCards /> : all.error ? <ErrorState message={errorMessage(all.error)} onRetry={() => void all.refetch()} /> : (
         <>
           {cards.length > 0 && (
             <section aria-label="Your matches" className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">

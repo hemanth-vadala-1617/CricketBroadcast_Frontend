@@ -1,12 +1,20 @@
 ﻿import { create } from 'zustand'
 import type { AuthResponse, AuthUser, Role } from '../lib/types'
 import { API_URL } from '../lib/utils'
+import { useWelcome } from './useWelcome'
 
 const KEY = 'cs.auth.v1'
 
 interface Persisted { token: string; refreshToken: string; user: AuthUser }
 
 /** The session as saved by ANY window of this app (the newest one wins: a refresh in one window rotates the tokens for all). */
+/** "gnana.nikhil@example.com" -> "Gnana Nikhil": the greeting name when the server has none saved. */
+export function nameFromEmail(email: string): string {
+  return (email.split('@')[0] ?? '').split(/[._+-]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase()).join(' ')
+}
+/** The name to greet this person with. */
+export const greetingName = (u: AuthUser): string => u.displayName?.trim() || nameFromEmail(u.email) || 'there'
+
 export function readStoredSession(): Persisted | null { return load() }
 
 function load(): Persisted | null {
@@ -39,7 +47,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: initial?.user ?? null,
 
   setSession: (r) => {
-    const user: AuthUser = { userId: r.userId, email: r.email, roles: r.roles }
+    const user: AuthUser = { userId: r.userId, email: r.email, roles: r.roles, displayName: r.displayName?.trim() || undefined }
     save({ token: r.token, refreshToken: r.refreshToken, user })
     set({ token: r.token, refreshToken: r.refreshToken, user })
   },
@@ -59,6 +67,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       throw new Error(detail || (res.status === 429 ? 'Too many attempts. Wait a minute.' : 'Sign-in failed.'))
     }
     get().setSession((await res.json()) as AuthResponse)
+    const user = get().user
+    if (user) useWelcome.getState().show(greetingName(user))
   },
 
   logout: () => {

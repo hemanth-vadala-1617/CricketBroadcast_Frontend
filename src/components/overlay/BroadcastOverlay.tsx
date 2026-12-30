@@ -25,6 +25,7 @@ import { AlertBanner, DisclaimerBar, PitchCard, SubscriberCard } from './TextGra
 import { OutBatterCard, useOutBatter } from './OutBatterCard'
 import { PhotoPopup } from './PhotoPopup'
 import { SixMeterCard, useSixMeter } from './SixMeterCard'
+import { BACKDROP_BLUR_PX, BACKDROP_DIM, BOARD_BLUR_PX, BOARD_DIM, blursBackground } from './backdrop'
 import { selectedLineups } from './lineup'
 import { Presence } from './OverlayBits'
 import { RainEffect } from './RainEffect'
@@ -81,9 +82,12 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
   const sixMeter = useSixMeter(state, inPlay)
   const deadBall = useDeadBall(state, inPlay)
 
-  const canvasBg = showBackground
-    ? { background: bg ? `center / cover url(${bg})` : 'linear-gradient(180deg, #14532d 0%, #166534 45%, #3f6212 100%)' }
-    : { background: 'transparent' }
+  // The background picture (previews and a bg=1 page) sits on its own layer so a centre card can blur just that, not the scorebug or the cards.
+  // While a pop-up card is on air, the scoreboard behind it (scorebug, batter and bowler cards, timeline, footer, logo) blurs and dims too, in OBS as well.
+  // The small cards that come by themselves in play (new batter, wicket, milestone, six meter) blur only the picture, so the score stays readable.
+  const blurBoard = blursBackground(state, inPlay, {}, true)
+  const blurred = showBackground && blursBackground(state, inPlay, { newBatter: !!newBatter, newBowler: !!newBowler && !outBatter, outBatter: !!outBatter, milestone: !!milestone, sixMeter: !!sixMeter })
+  const backdrop = bg ? `center / cover url(${bg})` : 'linear-gradient(180deg, #14532d 0%, #166534 45%, #3f6212 100%)'
 
   return (
     <div aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: showBackground ? '#000' : 'transparent' }}>
@@ -92,10 +96,23 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
         style={{
           position: 'absolute', left: (window.innerWidth - CANVAS_W * scale) / 2, top: (window.innerHeight - CANVAS_H * scale) / 2,
           width: CANVAS_W, height: CANVAS_H, transform: `scale(${scale})`, transformOrigin: 'top left', overflow: 'hidden',
-          ...canvasBg,
+          background: 'transparent',
           ['--c-primary' as string]: theme.primaryColor, ['--c-secondary' as string]: theme.secondaryColor, ['--c-accent' as string]: theme.accentColor,
         }}
       >
+        {showBackground && (
+          <div data-testid="overlay-bg" data-blurred={blurred} style={{
+            position: 'absolute', inset: 0, background: backdrop,
+            // a little bigger while blurred, so the soft edge of the blur never shows at the sides
+            filter: blurred ? `blur(${BACKDROP_BLUR_PX}px) brightness(${BACKDROP_DIM})` : 'none', transform: blurred ? 'scale(1.06)' : 'none',
+            transition: 'filter .5s ease, transform .5s ease',
+          }} />
+        )}
+
+        <div data-testid="overlay-base" data-blurred={blurBoard} style={{
+          position: 'absolute', inset: 0,
+          filter: blurBoard ? `blur(${BOARD_BLUR_PX}px) brightness(${BOARD_DIM})` : 'none', transition: 'filter .5s ease',
+        }}>
         {/* Twin Shields: team panels + last ball across the top, the info strip under them (win probability moves to the footer) */}
         <Presence show={showScorebug} enter="down">
           <Scorebug state={state} boxDelayMs={inPlay ? BOX_AFTER_BURST_MS : 0} />
@@ -135,6 +152,7 @@ export function BroadcastOverlay({ state, showBackground = false }: { state: Mat
             No z-index: everything rendered after this (break cards, scorecard, line-ups, photo) covers them. */}
         <LiveRow state={state} showWin={showWin && showScorebug} />
         <ChannelWatermark state={state} />
+        </div>
 
         {/* States without live play */}
         {/* toss recorded, match not started yet: the coin toss and its result */}

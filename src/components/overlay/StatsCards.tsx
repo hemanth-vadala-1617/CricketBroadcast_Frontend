@@ -1,5 +1,8 @@
+import type { CSSProperties } from 'react'
 import type { InningsOvers, MatchState, Shot } from '../../lib/types'
 
+/** Start time of a card part's entrance (ms after the card appears): the parts of a card arrive one after another, not all at once. */
+export const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 export const shadow = 'drop-shadow(0 18px 36px rgba(0,0,0,.6))'
 export const panel = (state: MatchState) => ({ border: `3px solid ${state.theme.accentColor}`, borderRadius: 16, overflow: 'hidden', background: `linear-gradient(160deg, color-mix(in srgb, ${state.theme.primaryColor} 55%, #04102e), #04102e 75%)` })
 export const header = (state: MatchState) => ({ padding: '6px 24px', background: state.theme.accentColor, color: '#000', fontSize: 28, fontWeight: 700, letterSpacing: 5 } as const)
@@ -21,25 +24,25 @@ export function PartnershipCard({ state }: { state: MatchState }) {
   return (
     <div data-testid="partnership-card" style={{ position: 'absolute', left: '50%', top: 298, transform: 'translateX(-50%)', width: 940, color: '#fff', filter: shadow }}>
       <div style={panel(state)}>
-        <div className="font-display" style={header(state)}>PARTNERSHIP · {inn.battingTeam.shortName}</div>
+        <div className="font-display ov-slide-down" style={header(state)}>PARTNERSHIP · {inn.battingTeam.shortName}</div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, padding: '14px 28px 0' }}>
-          <span className="font-display" data-testid="partnership-runs" style={{ fontSize: 120, fontWeight: 800, lineHeight: 1, color: state.theme.accentColor }}>{inn.partnership.runs}</span>
+          <span className="font-display ov-popin" data-testid="partnership-runs" style={{ ...delay(150), display: 'inline-block', fontSize: 120, fontWeight: 800, lineHeight: 1, color: state.theme.accentColor }}>{inn.partnership.runs}</span>
           <span className="font-display" style={{ fontSize: 48, fontWeight: 600, letterSpacing: 2 }}>({inn.partnership.balls} BALLS)</span>
         </div>
         <div style={{ padding: '8px 28px 6px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {batters.map((b) => (
-            <div key={b.playerId} data-testid="partner-share" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          {batters.map((b, i) => (
+            <div key={b.playerId} data-testid="partner-share" className="ov-slide" style={{ display: 'flex', alignItems: 'center', gap: 20, ...delay(300 + i * 150) }}>
               <div className="font-display" style={{ width: 300, fontSize: 36, fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.shortName || b.name}</div>
               <div style={{ flex: 1, height: 34, borderRadius: 8, background: 'rgba(255,255,255,.15)', overflow: 'hidden' }}>
-                <div style={{ width: `${total > 0 ? (b.runs / total) * 100 : 0}%`, height: '100%', background: state.theme.accentColor, opacity: .9 }} />
+                <div className="ov-fill" style={{ width: `${total > 0 ? (b.runs / total) * 100 : 0}%`, height: '100%', background: state.theme.accentColor, opacity: .9, ...delay(500 + i * 150) }} />
               </div>
               <div className="font-display" style={{ width: 190, textAlign: 'right', fontSize: 38, fontWeight: 700 }}>{b.runs} <span style={{ fontWeight: 500, fontSize: 28, color: 'rgba(255,255,255,.75)' }}>({b.balls})</span></div>
             </div>
           ))}
         </div>
         <div style={{ display: 'flex', margin: '10px 0 0', borderTop: '2px solid rgba(255,255,255,.2)' }}>
-          {stats.filter((x) => x[2]).map(([label, value]) => (
-            <div key={label} data-testid="rate-stat" style={{ flex: 1, textAlign: 'center', padding: '12px 6px 16px' }}>
+          {stats.filter((x) => x[2]).map(([label, value], i) => (
+            <div key={label} data-testid="rate-stat" className="ov-in" style={{ flex: 1, textAlign: 'center', padding: '12px 6px 16px', ...delay(800 + i * 120) }}>
               <div className="font-display" style={{ fontSize: 22, letterSpacing: 3, color: 'rgba(255,255,255,.7)' }}>{label}</div>
               <div className="font-display" style={{ fontSize: 56, fontWeight: 700 }}>{value}</div>
             </div>
@@ -126,9 +129,9 @@ export function WagonWheelCard({ state }: { state: MatchState }) {
             <circle cx={c} cy={c} r={R} fill="#14532d" stroke="#fff" strokeWidth="4" />
             <circle cx={c} cy={c} r={R * 0.6} fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="2" strokeDasharray="8 8" />
             <rect x={c - 9} y={c - 32} width="18" height="64" fill="#d6b27a" />
-            {placed.map((s) => {
+            {placed.map((s, i) => {
               const x = c + ((s.shotX as number) * R) / 100, y = c - ((s.shotY as number) * R) / 100
-              return <line key={s.ballId} data-testid="wagon-line" data-kind={s.kind} x1={c} y1={c} x2={x} y2={y} stroke={KIND_COLOR[s.kind]} strokeWidth={s.kind === 'Dot' ? 3 : 6} strokeLinecap="round" opacity=".95" />
+              return <line key={s.ballId} data-testid="wagon-line" data-kind={s.kind} className="ov-fire" pathLength={1} style={delay(400 + Math.min(i, 24) * 160)} x1={c} y1={c} x2={x} y2={y} stroke={KIND_COLOR[s.kind]} strokeWidth={s.kind === 'Dot' ? 3 : 6} strokeLinecap="round" opacity=".95" />
             })}
           </svg>
           <div style={{ flex: 1 }}>
@@ -160,8 +163,8 @@ export function PitchMapCard({ state }: { state: MatchState }) {
               <g key={label}><line x1={PX} x2={PX + PW} y1={y(to)} y2={y(to)} stroke="rgba(0,0,0,.35)" strokeWidth="2" strokeDasharray="6 6" /><text x={PX - 8} y={(y(from) + y(to)) / 2 + 6} textAnchor="end" fill="rgba(255,255,255,.8)" fontSize="18">{label}</text></g>
             ))}
             <line x1={PX} x2={PX + PW} y1={y(0) - 4} y2={y(0) - 4} stroke="#fff" strokeWidth="4" />
-            {placed.map((s) => (
-              <circle key={s.ballId} data-testid="pitch-dot" data-kind={s.kind} cx={PX + PW / 2 + ((s.pitchX as number) * PW) / 200} cy={y(s.pitchY as number)} r="12" fill={KIND_COLOR[s.kind]} stroke="#000" strokeWidth="2" opacity=".95" />
+            {placed.map((s, i) => (
+              <circle key={s.ballId} data-testid="pitch-dot" data-kind={s.kind} className="ov-dropin" style={delay(300 + Math.min(i, 24) * 140)} cx={PX + PW / 2 + ((s.pitchX as number) * PW) / 200} cy={y(s.pitchY as number)} r="12" fill={KIND_COLOR[s.kind]} stroke="#000" strokeWidth="2" opacity=".95" />
             ))}
           </svg>
           <div style={{ flex: 1 }}>

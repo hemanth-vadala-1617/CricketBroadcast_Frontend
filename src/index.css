@@ -320,6 +320,11 @@ html.dark.admin-look .admin-topbar { background: #0b1226; border-bottom-color: #
 
 /* sign-in page */
 .login-page { background: radial-gradient(1200px 600px at 20% 0%, #1a2f6b 0%, #0c1838 55%, #081028 100%); }
+/* soft colour glows drift slowly behind the card (the animation is added below, only when motion is allowed) */
+.login-page { overflow: hidden; }
+.login-page::before { content: ''; position: absolute; inset: -20%; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side at 25% 30%, rgba(29, 63, 158, .65), transparent), radial-gradient(closest-side at 80% 25%, rgba(245, 197, 66, .2), transparent), radial-gradient(closest-side at 55% 90%, rgba(76, 29, 149, .45), transparent); }
+.login-page > form { position: relative; z-index: 1; }
 .login-page .ui-btn-primary { background-color: #f5c542; color: #0c1838; font-weight: 700; }
 .login-page .ui-btn-primary:hover { background-color: #ffd75e; }
 .login-page .ui-field:focus { border-color: #14295f; box-shadow: 0 0 0 3px rgba(245, 197, 66, .35); }
@@ -341,6 +346,7 @@ html { scroll-padding-top: 5rem; }
 
 /* "Reduce motion" in the account settings does the same as the device setting */
 html.reduce-motion .animate-spin, html.reduce-motion .animate-pulse, html.reduce-motion .animate-ping { animation: none !important; }
+html.reduce-motion .ui-toast-bar { display: none; }
 html.reduce-motion .anim-slide-up, html.reduce-motion .anim-slide-down, html.reduce-motion .anim-pop, html.reduce-motion .anim-flash { animation: none; }
 
 /* ---------- Motion ----------
@@ -352,6 +358,28 @@ html.reduce-motion .anim-slide-up, html.reduce-motion .anim-slide-down, html.red
 @keyframes fx-drop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes fx-lift { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes fx-slide-left { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes fx-page { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes fx-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes fx-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-70px); } }
+@keyframes fx-bounce-shadow { 0%, 100% { transform: scale(1); opacity: .3; } 50% { transform: scale(.5); opacity: .12; } }
+@keyframes fx-roll { from { opacity: 0; transform: translateY(45%); } to { opacity: 1; transform: none; } }
+@keyframes fx-over { 0% { opacity: 0; transform: translate(-50%, -26px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+@keyframes ov-roll { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+@keyframes ov-sweep { from { transform: translateX(-60%) skewX(-18deg); opacity: 1; } to { transform: translateX(520%) skewX(-18deg); opacity: 0; } }
+@keyframes ov-pulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 35% { transform: scale(1.1); filter: brightness(1.35); } }
+@keyframes ov-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes ov-slide { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: none; } }
+@keyframes ov-slide-down { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+@keyframes ov-popin { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes ov-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ov-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ov-drop { 0% { opacity: 0; transform: translateY(-60px); } 70% { opacity: 1; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+@keyframes ov-fire { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ov-shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(620%) skewX(-18deg); } }
+@keyframes ov-confetti { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(380px) rotate(540deg); } }
+@keyframes fx-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes login-drift { from { transform: translate3d(-4%, 3%, 0) scale(1); } to { transform: translate3d(5%, -4%, 0) scale(1.12); } }
+@keyframes fx-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes fx-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fx-cell { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 @keyframes fx-tick { 0% { background-color: rgba(245, 197, 66, .55); } 100% { background-color: rgba(245, 197, 66, 0); } }
@@ -369,6 +397,46 @@ html.reduce-motion .anim-slide-up, html.reduce-motion .anim-slide-down, html.red
   html:not(.reduce-motion) .fx-cell { animation: fx-cell 380ms var(--ease-out) both; animation-delay: calc(80ms + min(var(--i, 0), 40) * 14ms); }
   /* a figure that just changed glows gold for a moment */
   html:not(.reduce-motion) .fx-tick { animation: fx-tick 900ms ease-out both; border-radius: 6px; }
+  /* a new admin page slides in from the right as the old one is replaced */
+  html:not(.reduce-motion) .fx-page { animation: fx-page 340ms cubic-bezier(.16, 1, .3, 1) both; }
+  /* placeholders shimmer; the empty-state ball bounces off the stumps */
+  html:not(.reduce-motion) .ui-skeleton { background-image: linear-gradient(90deg, transparent 25%, rgba(255,255,255,.7) 50%, transparent 75%); background-size: 200% 100%; animation: fx-shimmer 1.3s linear infinite; }
+  html:not(.reduce-motion) .ui-empty-ball { animation: fx-bounce 1.4s cubic-bezier(.3, 0, .6, 1) infinite; }
+  html:not(.reduce-motion) .ui-empty-shadow { transform-box: fill-box; transform-origin: center; animation: fx-bounce-shadow 1.4s ease-in-out infinite; }
+  /* a figure that changed rolls up into place; the end-of-over banner drops in and out; 4 and 6 glow as the finger lifts */
+  html:not(.reduce-motion) .fx-roll { display: inline-block; animation: fx-tick 900ms ease-out both, fx-roll 260ms var(--ease-out) both; }
+  html:not(.reduce-motion) .fx-over { animation: fx-over 2.6s ease-in-out both; }
+  html:not(.reduce-motion) .fx-glow-green, html:not(.reduce-motion) .fx-glow-navy { transition: box-shadow .5s ease-out, transform .12s; box-shadow: 0 0 0 14px rgba(22, 163, 74, 0); }
+  html:not(.reduce-motion) .fx-glow-navy { box-shadow: 0 0 0 14px rgba(12, 24, 56, 0); }
+  html:not(.reduce-motion) .fx-glow-green:not(:disabled):active { box-shadow: 0 0 0 0 rgba(22, 163, 74, .75); transition-duration: 0s; }
+  html:not(.reduce-motion) .fx-glow-navy:not(:disabled):active { box-shadow: 0 0 0 0 rgba(12, 24, 56, .7); transition-duration: 0s; }
+  /* the scorebug on air: the score rolls up, a gold light sweeps on a boundary, the run-rate chip pulses (position and fade only, light for OBS) */
+  html:not(.reduce-motion) .ov-roll { animation: ov-roll 520ms cubic-bezier(.16, 1, .3, 1) both; }
+  html:not(.reduce-motion) .ov-sweep { animation: ov-sweep 1.1s ease-in-out both; }
+  html:not(.reduce-motion) .ov-pulse { animation: ov-pulse 900ms ease-out both; }
+  /* the parts of an on-air card arrive one after another (--d is each part's start time), and bars fill from the left */
+  /* keep these on their own layers so they stay smooth next to the video */
+  html:not(.reduce-motion) :is(.ov-in, .ov-slide, .ov-slide-down, .ov-popin, .ov-fill, .ov-dropin, .ov-roll, .ov-pulse) { will-change: transform, opacity; backface-visibility: hidden; }
+  html:not(.reduce-motion) .ov-in { animation: ov-in 650ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
+  html:not(.reduce-motion) .ov-slide { animation: ov-slide 650ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
+  html:not(.reduce-motion) .ov-slide-down { animation: ov-slide-down 600ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
+  html:not(.reduce-motion) .ov-popin { animation: ov-popin 700ms cubic-bezier(.34, 1.4, .5, 1) both; animation-delay: var(--d, 0ms); }
+  html:not(.reduce-motion) .ov-fill { transform-origin: left center; animation: ov-fill 1000ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
+  /* charts draw themselves: lines trace along (pathLength 1), shots fire out from the batter, dots drop onto the pitch */
+  html:not(.reduce-motion) .ov-draw { stroke-dasharray: 1; animation: ov-draw 1800ms cubic-bezier(.45, 0, .25, 1) both; animation-delay: var(--d, 0ms); }
+  html:not(.reduce-motion) .ov-fire { stroke-dasharray: 1; animation: ov-fire 800ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
+  html:not(.reduce-motion) .ov-dropin { animation: ov-drop 520ms cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0ms); }
+  /* milestone cards: a light glints across twice, and a big one rains confetti once */
+  html:not(.reduce-motion) .ov-shine { animation: ov-shine 1.6s ease-in-out 700ms 2 both; }
+  html:not(.reduce-motion) .ov-confetti { animation: ov-confetti 2.4s ease-in both; animation-delay: calc(var(--i, 0) * 90ms); }
+  html.reduce-motion .ov-confetti, html.reduce-motion .ov-shine { display: none; }
+  @media (prefers-reduced-motion: reduce) { .ov-confetti, .ov-shine { display: none; } }
+  /* a field with a problem gives one short shake; buttons ripple where they are pressed (a soft light that fades as the finger lifts) */
+  html:not(.reduce-motion) .fx-shake { animation: fx-shake 380ms ease-in-out both; }
+  html:not(.reduce-motion) .ui-btn { position: relative; overflow: hidden; }
+  html:not(.reduce-motion) .ui-btn::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transform: scale(.4); background: radial-gradient(circle, rgba(255, 255, 255, .5) 0%, transparent 65%); transition: opacity .5s ease-out, transform .5s ease-out; }
+  html:not(.reduce-motion) .ui-btn:not(:disabled):active::after { opacity: 1; transform: scale(1.6); transition-duration: 0s; }
+  html:not(.reduce-motion) .login-page::before { animation: login-drift 22s ease-in-out infinite alternate; }
   /* modals and menus */
   html:not(.reduce-motion) .ui-backdrop { animation: fx-fade 180ms ease-out both; }
   html:not(.reduce-motion) .ui-modal { animation: fx-pop 240ms var(--ease-out) both; }
@@ -396,3 +464,20 @@ html.reduce-motion .fold { transition: none; }
 /* ---------- Tooltips (components/TooltipHost.tsx) ---------- */
 .app-tooltip { position: fixed; z-index: 300; max-width: 280px; padding: .4rem .65rem; border-radius: 8px; background: #0c1838; color: #fff; font-size: .75rem; line-height: 1.35; font-weight: 500; box-shadow: 0 8px 24px rgba(8, 16, 40, .35); border: 1px solid rgba(245, 197, 66, .35); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) .app-tooltip { animation: fx-lift 120ms cubic-bezier(.22, .8, .3, 1) both; } }
+
+/* ---------- Welcome splash after sign-in (2.9 s): ring draws, name settles in, the screen splits open on the page ---------- */
+.welcome-ring { stroke-dasharray: 352; stroke-dashoffset: 0; }
+.welcome-name { letter-spacing: .06em; }
+@keyframes welcome-ring { from { stroke-dashoffset: 352; } to { stroke-dashoffset: 0; } }
+@keyframes welcome-name { from { opacity: 0; transform: translateY(16px); letter-spacing: .2em; } to { opacity: 1; transform: none; letter-spacing: .06em; } }
+@keyframes welcome-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes welcome-mid { 0%, 69% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes welcome-top { 0%, 72% { transform: none; } 100% { transform: translateY(-100%); } }
+@keyframes welcome-bottom { 0%, 72% { transform: none; } 100% { transform: translateY(100%); } }
+html:not(.reduce-motion) .welcome-ring { animation: welcome-ring 1s cubic-bezier(.4, 0, .2, 1) .1s both; }
+html:not(.reduce-motion) .welcome-name { animation: welcome-name .6s var(--ease-out, ease-out) .35s both; }
+html:not(.reduce-motion) .welcome-load { transform-origin: left; animation: welcome-load 1.5s ease-in-out .5s both; }
+html:not(.reduce-motion) .welcome-mid { animation: welcome-mid 2.9s ease-in-out both; }
+html:not(.reduce-motion) .welcome-top { animation: welcome-top 2.9s cubic-bezier(.7, 0, .2, 1) both; }
+html:not(.reduce-motion) .welcome-bottom { animation: welcome-bottom 2.9s cubic-bezier(.7, 0, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .welcome-ring, .welcome-name, .welcome-load, .welcome-mid, .welcome-top, .welcome-bottom { animation: none !important; } }

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ChangeEvent, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { BRANDING } from '../lib/branding'
 import { createPortal } from 'react-dom'
-import { Loader2, MoreVertical, Search, Upload, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info, Loader2, MoreVertical, Search, Upload, X } from 'lucide-react'
 import { cn, assetUrl, caretAfterDigits, contrastText, formatIndianNumber, initials, parseWholeNumber } from '../lib/utils'
 import { api, errorMessage } from '../lib/api'
 import { CROP_PRESETS, type CropPresetName } from '../lib/cropImage'
 import { ErrorBoundary } from './ErrorBoundary'
-import { toast, useToast } from '../store/useToast'
+import { TOAST_MS, toast, useToast, type ToastItem } from '../store/useToast'
 import type { MatchStatus, TeamLite } from '../lib/types'
 
 // ---------- buttons ----------
@@ -43,7 +43,7 @@ export function Field({ label, error, hint, children, className }: { label: stri
   return (
     <div className={cn('flex flex-col gap-1', className)}>
       <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</label>
-      {children(id)}
+      <div className={cn(error && 'fx-shake')}>{children(id)}</div>
       {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
       {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
     </div>
@@ -242,9 +242,46 @@ export function Spinner({ label = 'Loading…', screen, page }: { label?: string
   )
 }
 
+/** Grey shapes in the layout of the finished content, shimmering while data loads. `rows`: a list of avatar + two lines; `cards`: a grid of cards. */
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cn('ui-skeleton rounded-md bg-slate-200', className)} />
+}
+export function SkeletonList({ rows = 5, label = 'Loading…' }: { rows?: number; label?: string }) {
+  return (
+    <div role="status" className="flex flex-col gap-4 p-5">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2"><Skeleton className="h-3 w-2/5" /><Skeleton className="h-2.5 w-1/4" /></div>
+          <Skeleton className="hidden h-6 w-16 rounded-full sm:block" />
+        </div>
+      ))}
+    </div>
+  )
+}
+export function SkeletonCards({ count = 6, label = 'Loading…' }: { count?: number; label?: string }) {
+  return (
+    <div role="status" className="grid grid-cols-1 gap-4 p-1 sm:grid-cols-2 xl:grid-cols-3">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex flex-col gap-3 rounded-[20px] border border-slate-200 bg-white p-5">
+          <Skeleton className="h-3 w-1/4" /><Skeleton className="h-5 w-3/4" /><Skeleton className="h-3 w-1/2" /><Skeleton className="mt-2 h-1.5 w-full rounded-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 p-10 text-center">
+      <svg aria-hidden width="96" height="90" viewBox="0 0 160 150" className="mb-1">
+        <ellipse className="ui-empty-shadow" cx="80" cy="136" rx="26" ry="5" fill="#0c1838" />
+        <g fill="#d6b26a"><rect x="44" y="64" width="8" height="70" rx="2" /><rect x="76" y="64" width="8" height="70" rx="2" /><rect x="108" y="64" width="8" height="70" rx="2" /></g>
+        <rect x="42" y="58" width="32" height="5" rx="2" fill="#b8890b" /><rect x="86" y="58" width="32" height="5" rx="2" fill="#b8890b" />
+        <g className="ui-empty-ball"><circle cx="80" cy="40" r="11" fill="#b91c1c" /><path d="M71 36q9 4 18 0M71 44q9-4 18 0" stroke="#fff" strokeWidth="1.5" fill="none" /></g>
+      </svg>
       <p className="font-semibold text-slate-700">{title}</p>
       {hint && <p className="max-w-md text-sm text-slate-500">{hint}</p>}
       {action}
@@ -252,12 +289,22 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
   )
 }
 
+/** A problem shown inside a form or modal: the same look as the error pop-up (red stripe, icon), so errors read alike everywhere. */
+export function InlineError({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div role="alert" className={`flex items-start gap-2.5 rounded-xl border-l-4 border-red-500 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-800 ${className}`}>
+      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-red-600" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  )
+}
+
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="m-4 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+    <InlineError className="m-4 items-center justify-between p-1 py-2">
       <span>{message}</span>
       {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Retry</Button>}
-    </div>
+    </InlineError>
   )
 }
 
@@ -364,18 +411,50 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
   )
 }
 
+const TOAST_LOOK = {
+  error: { Icon: CircleAlert, title: "Couldn't do that", accent: 'bg-red-500', icon: 'bg-red-50 text-red-600', bar: 'bg-red-500' },
+  success: { Icon: CircleCheck, title: 'Done', accent: 'bg-emerald-500', icon: 'bg-emerald-50 text-emerald-600', bar: 'bg-emerald-500' },
+  info: { Icon: Info, title: 'Heads up', accent: 'bg-blue-500', icon: 'bg-blue-50 text-blue-600', bar: 'bg-blue-500' },
+} as const
+
+/** One notification: a tinted icon, a short title, the message, and a thin bar that runs down as it times out. Hovering (or tabbing into) it pauses the timer. */
+function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
+  const look = TOAST_LOOK[item.tone]
+  const total = TOAST_MS[item.tone]
+  const [paused, setPaused] = useState(false)
+  const left = useRef(total)
+  useEffect(() => {
+    if (paused) return
+    const started = Date.now()
+    const timer = setTimeout(onDismiss, left.current)
+    return () => { clearTimeout(timer); left.current = Math.max(0, left.current - (Date.now() - started)) }
+  }, [paused, onDismiss])
+  return (
+    <div role={item.tone === 'error' ? 'alert' : 'status'} data-tone={item.tone}
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
+      className="ui-toast fx-slide-left pointer-events-auto relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5">
+      <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', look.accent)} />
+      <div className="flex items-start gap-3 py-3 pl-5 pr-3">
+        <span aria-hidden className={cn('mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', look.icon)}><look.Icon className="size-5" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold text-slate-900">{item.title ?? look.title}</p>
+          <p className="mt-0.5 break-words text-sm leading-snug text-slate-600">{item.message}</p>
+        </div>
+        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="-mr-1 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"><X className="size-4" /></button>
+      </div>
+      <span aria-hidden className="ui-toast-bar block h-0.5 origin-left" style={{ animation: `fx-toast-bar ${total}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }}>
+        <span className={cn('block h-full w-full opacity-70', look.bar)} />
+      </span>
+    </div>
+  )
+}
+
 export function Toaster() {
   const items = useToast((s) => s.items)
   const dismiss = useToast((s) => s.dismiss)
-  const tone = { success: 'bg-emerald-600', error: 'bg-red-600', info: 'bg-slate-800' }
   return (
-    <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
-      {items.map((t) => (
-        <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className={cn('fx-slide-left pointer-events-auto flex items-start justify-between gap-3 rounded-lg px-4 py-3 text-sm text-white shadow-lg', tone[t.tone])}>
-          <span>{t.message}</span>
-          <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="opacity-80 hover:opacity-100"><X className="size-4" /></button>
-        </div>
-      ))}
+    <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[24rem] max-w-[calc(100vw-2rem)] flex-col gap-3">
+      {items.map((t) => <ToastCard key={t.id} item={t} onDismiss={() => dismiss(t.id)} />)}
     </div>
   )
 }

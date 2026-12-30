@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import ReactCrop, { centerCrop, makeAspectCrop, type Crop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
-import { Button, Modal } from './ui'
+import { Button, InlineError, Modal } from './ui'
 import { ASPECT_CHOICES, CROP_PRESETS, cropToFile, toNaturalArea, type CropPresetName } from '../lib/cropImage'
 import { cn } from '../lib/utils'
 
@@ -112,7 +112,7 @@ export default function ImageCropModal({ file, preset, onCancel, onConfirm, onUs
           {area ? ` · selected ${area.width} × ${area.height}px` : ''}.
           {tooSmall && area ? ' The selection is too small.' : ''}
         </p>
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error && <InlineError>{error}</InlineError>}
       </div>
     </Modal>
   )

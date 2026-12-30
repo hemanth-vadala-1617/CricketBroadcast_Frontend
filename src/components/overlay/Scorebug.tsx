@@ -1,7 +1,20 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { MatchState } from '../../lib/types'
 import { TeamFlagTab } from './OverlayBits'
 import { LastBallBox } from './LastBallBox'
+
+/** Counts up each time `value` changes (not on the first draw), and says by how much a number went up: lets a figure roll in and a bar sweep. */
+export function useChange(value: string | number): { n: number; rise: number } {
+  const prev = useRef(value)
+  const [s, setS] = useState({ n: 0, rise: 0 })
+  useEffect(() => {
+    const before = prev.current
+    prev.current = value
+    if (before === value) return
+    setS((c) => ({ n: c.n + 1, rise: typeof value === 'number' && typeof before === 'number' ? value - before : 0 }))
+  }, [value])
+  return s
+}
 
 /** Twin Shields layout: the top bar is this tall, the info strip sits under it, the over timeline under that. */
 export const BAR_H = 156
@@ -58,6 +71,10 @@ export function panelColors(state: MatchState): { bat: string; bowl: string } {
  */
 export function Scorebug({ state, boxDelayMs = 0 }: { state: MatchState; winProb?: ReactNode; boxDelayMs?: number }) {
   const inn = state.innings
+  const scoreText = inn ? `${inn.runs}/${inn.wickets}` : ''
+  const scoreChange = useChange(scoreText)
+  const runsChange = useChange(inn?.runs ?? 0)
+  const rateChange = useChange(inn ? inn.currentRunRate.toFixed(2) : '')
   if (!inn) return null
   const { theme } = state
   const bat = inn.battingTeam
@@ -73,6 +90,7 @@ export function Scorebug({ state, boxDelayMs = 0 }: { state: MatchState; winProb
       {/* ---- top bar: batting shield | last ball | bowling shield ---- */}
       <div style={{ position: 'relative', height: BAR_H, filter: 'drop-shadow(0 10px 18px rgba(0,0,0,.5))' }}>
         <div data-testid="bat-panel" style={{ position: 'absolute', left: 0, top: 0, width: 790, height: BAR_H, clipPath: 'polygon(0 0, 100% 0, 93% 100%, 0 100%)', background: `linear-gradient(120deg, ${darken(batColor, 60)}, ${batColor} 62%, color-mix(in srgb, ${batColor} 60%, #ffffff) 135%)`, display: 'flex', alignItems: 'center', gap: 22, padding: '0 90px 0 0', boxSizing: 'border-box' }}>
+          {runsChange.n > 0 && runsChange.rise >= 4 && <div key={runsChange.n} aria-hidden data-testid="score-sweep" className="ov-sweep" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 160, pointerEvents: 'none', background: 'linear-gradient(100deg, transparent, rgba(255,215,0,.55), transparent)' }} />}
           <TeamFlagTab team={bat} side="left" width={200} height={BAR_H} />
           <div style={{ position: 'relative', minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
@@ -82,7 +100,7 @@ export function Scorebug({ state, boxDelayMs = 0 }: { state: MatchState; winProb
               )}
             </span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 20 }}>
-              <span className="font-display" data-testid="score" style={{ fontSize: 96, fontWeight: 800, color: theme.accentColor, whiteSpace: 'nowrap', textShadow: '0 4px 0 rgba(0,0,0,.3)' }}>{`${inn.runs}/${inn.wickets}`}</span>
+              <span key={scoreChange.n} className={scoreChange.n > 0 ? 'font-display ov-roll' : 'font-display'} data-testid="score" style={{ display: 'inline-block', fontSize: 96, fontWeight: 800, color: theme.accentColor, whiteSpace: 'nowrap', textShadow: '0 4px 0 rgba(0,0,0,.3)' }}>{`${inn.runs}/${inn.wickets}`}</span>
               <span className="font-display" data-testid="overs" style={{ fontSize: 48, fontWeight: 700, whiteSpace: 'nowrap' }}>{inn.overs}</span>
             </span>
             {inn.requiredRunRate !== null && (
@@ -114,7 +132,7 @@ export function Scorebug({ state, boxDelayMs = 0 }: { state: MatchState; winProb
       {/* ---- info strip: partnership, run rate, lead / chase | clock or limited-overs chips ---- */}
       <div className="font-display" data-testid="info-strip" style={{ height: STRIP_H, display: 'flex', alignItems: 'center', gap: 18, padding: '0 40px', background: '#0b1220', borderTop: `3px solid ${theme.accentColor}`, boxSizing: 'border-box', fontSize: 30, fontWeight: 700 }}>
         <span style={chip('#1d4ed8')}>{`P'SHIP ${inn.partnership.runs} (${inn.partnership.balls})`}</span>
-        <span style={chip('#047857')}>{`CRR ${inn.currentRunRate.toFixed(2)}`}</span>
+        <span key={rateChange.n} className={rateChange.n > 0 ? 'ov-pulse' : undefined} style={chip('#047857')}>{`CRR ${inn.currentRunRate.toFixed(2)}`}</span>
         {inn.target !== null && <span data-testid="target" style={chip(theme.accentColor, '#111')}>{`TARGET ${inn.target}${inn.isDls ? ' (DLS)' : ''}`}</span>}
         <span data-testid="chase-line" style={{ color: theme.accentColor, letterSpacing: 1, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{lead}</span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 14 }}>

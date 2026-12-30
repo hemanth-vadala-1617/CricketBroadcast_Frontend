@@ -28,7 +28,27 @@ function Tick({ value, children }: { value: string; children: ReactNode }) {
   const first = useRef(true)
   const [n, setN] = useState(0)
   useEffect(() => { if (first.current) { first.current = false; return } setN((x) => x + 1) }, [value])
-  return <span key={n} className={n ? 'fx-tick' : undefined}>{children}</span>
+  return <span key={n} className={n ? 'fx-tick fx-roll' : undefined}>{children}</span>
+}
+
+/** The end of an over: a short banner over the card ("OVER 7 COMPLETE · 14 RUNS"). It floats above the card, so nothing under the scorer's finger moves. */
+export const OVER_BANNER_MS = 2600
+function useOverBanner(state: MatchState): string | null {
+  const overs = state.innings?.overs ?? null
+  const inningsNo = state.innings?.inningsNumber ?? 0
+  const prev = useRef<{ overs: string | null; inn: number }>({ overs, inn: inningsNo })
+  const [text, setText] = useState<string | null>(null)
+  useEffect(() => {
+    const before = prev.current
+    prev.current = { overs, inn: inningsNo }
+    if (!overs || before.inn !== inningsNo || before.overs === overs || !/^[1-9]\d*\.0$/.test(overs)) return
+    const n = parseInt(overs, 10)
+    const runs = state.timeline.find((o) => o.overNumber === n)?.runs
+    setText(`OVER ${n} COMPLETE${runs === undefined ? '' : ` · ${runs} RUN${runs === 1 ? '' : 'S'}`}`)
+    const t = window.setTimeout(() => setText(null), OVER_BANNER_MS)
+    return () => window.clearTimeout(t)
+  }, [overs, inningsNo, state.timeline])
+  return text
 }
 
 function BatterRow({ b }: { b: Batter | null }) {
@@ -46,12 +66,14 @@ function BatterRow({ b }: { b: Batter | null }) {
 }
 
 export default function ScoreStrip({ state }: { state: MatchState }) {
+  const overBanner = useOverBanner(state)
   const inn = state.innings
   if (!inn) return null
   const over = state.timeline.at(-1)
   const need = inn.runsRequired !== null && inn.target !== null
   return (
-    <Card className="p-4">
+    <Card className="relative p-4">
+      {overBanner && <div data-testid="over-banner" role="status" className="fx-over font-display pointer-events-none absolute left-1/2 top-2 z-10 whitespace-nowrap rounded-lg bg-[#0c1838] px-4 py-1.5 text-sm font-semibold tracking-[.2em] text-[#f5c542] shadow-lg">{overBanner}</div>}
       {/* Fixed heights below: this card sits above the scoring pad, and anything here growing or shrinking (the first last-ball bubble,
           a wrapping line, a longer over) moved the pad down the page under the scorer's finger, so taps missed the button. */}
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-4">

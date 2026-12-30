@@ -54,6 +54,18 @@ const TIER = {
   orange: { dark: '#431407', mid: '#c2410c', light: '#fed7aa' },
 } as const
 
+const CONFETTI = ['#f5c542', '#ef4444', '#3b82f6', '#22c55e', '#ffffff']
+/** A single burst of confetti over a big milestone (a century, 150+, a five-wicket haul). Falls once and is gone. */
+function Confetti() {
+  return (
+    <div aria-hidden data-testid="confetti" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {Array.from({ length: 18 }, (_, i) => (
+        <span key={i} className="ov-confetti" style={{ position: 'absolute', top: -10, left: `${(i * 37) % 100}%`, width: 10, height: 16, background: CONFETTI[i % CONFETTI.length], ['--i' as string]: i } as React.CSSProperties} />
+      ))}
+    </div>
+  )
+}
+
 /** Right-hand milestone card: photo, the milestone in big letters, the name and the figures. */
 export function MilestoneCard({ milestone }: { milestone: Milestone }) {
   const v = describeMilestone(milestone)
@@ -61,7 +73,9 @@ export function MilestoneCard({ milestone }: { milestone: Milestone }) {
   const photo = assetUrl(milestone.photoUrl)
   return (
     <div data-testid="milestone-card" data-kind={milestone.kind} data-tier={v.tier} style={{ position: 'absolute', right: 40, top: 298, width: 620, color: '#fff', animation: `ms-in ${MILESTONE_MS}ms cubic-bezier(.2,.9,.3,1) both`, filter: 'drop-shadow(0 16px 30px rgba(0,0,0,.6))' }}>
+      {(v.tier === 'gold' || v.tier === 'purple' || v.tier === 'red') && <Confetti />}
       <div style={{ clipPath: 'polygon(4% 0, 100% 0, 100% 100%, 0 100%)', background: `linear-gradient(120deg, ${c.dark}, ${c.mid} 60%, ${c.dark})`, borderBottom: `6px solid ${c.light}`, padding: '20px 26px 20px 170px', minHeight: 230, position: 'relative' }}>
+        <div aria-hidden className="ov-shine" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 140, pointerEvents: 'none', background: 'linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent)' }} />
         <div style={{ position: 'absolute', left: 22, top: 22, width: 130, height: 190, overflow: 'hidden', background: `linear-gradient(180deg, ${c.light}, ${c.mid})`, borderRadius: 10, display: 'grid', placeItems: photo ? undefined : 'center' }}>
           {photo ? <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />
             : <span className="font-display" style={{ fontSize: 56, fontWeight: 700, color: 'rgba(255,255,255,.8)' }}>{initials(milestone.name)}</span>}

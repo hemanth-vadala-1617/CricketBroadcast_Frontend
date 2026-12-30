@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Pencil } from 'lucide-react'
-import { Badge, Button, Modal, Spinner, StatusBadge, Table, TeamBadge, Td, Th } from '../../components/ui'
+import { Badge, Button, InlineError, Modal, Spinner, StatusBadge, Table, TeamBadge, Td, Th } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import type { MatchStatus, Tournament } from '../../lib/types'
 import { assetUrl, formatDateTime } from '../../lib/utils'
@@ -111,7 +111,7 @@ export default function TournamentViewModal({ tournament: t, isAdmin, onClose, o
         <section aria-label="Matches in this tournament">
           <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">Matches</h3>
           {matches.isLoading ? <Spinner label="Loading matches…" /> : matches.error ? (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{errorMessage(matches.error)}</p>
+            <InlineError>{errorMessage(matches.error)}</InlineError>
           ) : (
             <>
               <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">

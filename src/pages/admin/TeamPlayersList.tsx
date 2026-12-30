@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight, Pencil, Plus, UserMinus, UserPlus, X } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Avatar, Button, ConfirmDialog, ErrorState, SearchBox, Spinner } from '../../components/ui'
+import { Avatar, Button, ConfirmDialog, ErrorState, SearchBox, SkeletonList } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
 import type { Player } from '../../lib/types'
 import { keys, usePlayers } from '../../hooks/queries'
@@ -42,7 +42,7 @@ function AddPlayers({ teamId, teamName, onDone }: { teamId: string; teamName: st
         <SearchBox value={search} onChange={setSearch} placeholder="Search players to add…" className="flex-1" />
         <Button size="sm" variant="ghost" aria-label="Close add players" onClick={onDone}><X className="size-4" aria-hidden /></Button>
       </div>
-      {all.isLoading ? <Spinner />
+      {all.isLoading ? <SkeletonList rows={4} />
         : all.error ? <ErrorState message={errorMessage(all.error)} onRetry={() => void all.refetch()} />
           : candidates.length === 0 ? <p className="p-2 text-sm text-slate-500">{search ? 'No player matches that name.' : 'Every player is already in this team. Use Create player to add a new one.'}</p>
             : (
@@ -101,7 +101,7 @@ export default function TeamPlayersList({ teamId, teamName = 'this team', canMan
         )}
       </div>
       {canManage && adding && <AddPlayers teamId={teamId} teamName={teamName} onDone={() => setAdding(false)} />}
-      {players.isLoading ? <Spinner />
+      {players.isLoading ? <SkeletonList rows={4} />
         : players.error ? <ErrorState message={errorMessage(players.error)} onRetry={() => void players.refetch()} />
           : list.length === 0 ? <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">{canManage ? 'No players in this team yet. Use Create player or Add players.' : 'No players in this team yet. Add them on the Players page.'}</p>
             : (

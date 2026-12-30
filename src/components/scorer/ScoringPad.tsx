@@ -73,7 +73,7 @@ export default function ScoringPad({ disabled, freeHit, shortcuts, onAction, onW
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {[0, 1, 2, 3, 4, 5, 6].map((n) => (
           <Button key={n} disabled={disabled} aria-label={n === 4 ? 'Four (boundary)' : n === 6 ? 'Six' : `${n} run${n === 1 ? '' : 's'}`}
-            variant={n === 4 ? 'success' : n === 6 ? 'primary' : 'secondary'} className={pad}
+            variant={n === 4 ? 'success' : n === 6 ? 'primary' : 'secondary'} className={cn(pad, n === 4 && 'fx-glow-green', n === 6 && 'fx-glow-navy')}
             onClick={() => send({ kind: 'runs', runs: n, boundary: n === 4 || n === 6 })}>{n}</Button>
         ))}
       </div>

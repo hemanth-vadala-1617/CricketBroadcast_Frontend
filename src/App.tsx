@@ -6,6 +6,7 @@ import TooltipHost from './components/TooltipHost'
 import AppShell from './layouts/AppShell'
 import RequireAuth from './components/RequireAuth'
 import { Spinner, Toaster } from './components/ui'
+import { WelcomeSplash } from './components/WelcomeSplash'
 import { ADMIN, GRAPHICS, SCORING, STAFF } from './store/useAuthStore'
 import NotFound from './pages/NotFound'
 import { RouteBoundary } from './components/ErrorBoundary'
@@ -49,6 +50,7 @@ export default function App() {
     <BrowserRouter>
       <ThemeApplier />
       <TooltipHost />
+      <WelcomeSplash />
       <RouteBoundary>
       <Suspense fallback={<Spinner screen />}>
         <Routes>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowLeft, ArrowUp, Lock, Plus, Shield, Trash2, Crown } from 'lucide-react'
-import { Avatar, Badge, Button, Card, Checkbox, ErrorState, Input, Spinner } from '../../components/ui'
+import { Avatar, Badge, Button, Card, Checkbox, ErrorState, InlineError, Input, Spinner } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
 import type { MatchState, MatchSummary, Squad, SquadStaff } from '../../lib/types'
 import { keys, useMatch, usePlayers } from '../../hooks/queries'
@@ -132,7 +132,7 @@ function TeamPanel({ matchId, team, otherTeamName, rows, setRows, staff, setStaf
           </div>
           {check.errors.length > 0 && rows.length > 0 && <p role="alert" className="mb-2 text-sm text-red-600">{check.errors[0]}</p>}
           {check.warnings.length > 0 && check.errors.length === 0 && <p className="mb-2 text-xs text-amber-700">{check.warnings.join(' ')}</p>}
-          {error && <p role="alert" className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {error && <InlineError className="mb-2">{error}</InlineError>}
           <Button loading={saving} disabled={check.errors.length > 0} onClick={() => void save()}>Save {team.name} squad</Button>
         </>
       )}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Avatar, Button, Field, Modal, Select } from '../ui'
+import { Avatar, Button, Field, InlineError, Modal, Select } from '../ui'
 import { cn } from '../../lib/utils'
 import { canNonStrikerBeOut, DISMISSALS, fielderNeed, isDismissalAllowed, validateWicket, type PadAction } from '../../pages/scorer/buildRequest'
 import type { DismissalType, ExtrasType, MatchState } from '../../lib/types'
@@ -105,7 +105,7 @@ export default function WicketModal({ state, onClose, onSubmit, title = 'Wicket'
             )}
           </>)}
         </div>
-        {(error || serverError) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">{error || serverError}</p>}
+        {(error || serverError) && <InlineError>{error || serverError}</InlineError>}
       </div>
     </Modal>
   )

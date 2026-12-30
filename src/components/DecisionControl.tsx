@@ -39,8 +39,9 @@ export function DecisionControl({ state, apply }: { state: MatchState; apply: (s
   const sTeam = subTeam || state.innings?.battingTeam.id || state.homeTeam.id
   const lineup = sTeam === state.lineups.home.team.id ? state.lineups.home : state.lineups.away
   const bench = lineup.bench ?? []
-  const atCrease = new Set([state.innings?.striker?.playerId, state.innings?.nonStriker?.playerId, state.innings?.bowler?.playerId])
-  const xi = lineup.players.filter((p) => !atCrease.has(p.playerId))
+  // Any of the XI can go off, in the middle of an over too: a batter at the crease is replaced there (his runs stay on the card) and a bowler's balls are bowled by the newcomer.
+  const role = (id: string) => (id === state.innings?.striker?.playerId || id === state.innings?.nonStriker?.playerId ? ' · batting' : id === state.innings?.bowler?.playerId ? ' · bowling' : '')
+  const xi = lineup.players
   const inSquad = new Set([...state.lineups.home.players, ...state.lineups.away.players, ...state.lineups.home.bench ?? [], ...state.lineups.away.bench ?? []].map((p) => p.playerId))
   const others = useMemo(() => (players.data ?? []).filter((p) => p.isActive && !inSquad.has(p.id)), [players.data, inSquad])
   const impactLeft = state.substitutions?.impact.find((t) => t.teamId === sTeam)?.left
@@ -90,7 +91,7 @@ export function DecisionControl({ state, apply }: { state: MatchState; apply: (s
           <select aria-label="Substitution team" value={sTeam} onChange={(e) => { setSubTeam(e.target.value); setOutId(''); setInId('') }} className={sel}>{teams.map((t) => <option key={t.id} value={t.id}>{t.shortName}</option>)}</select>
           <select aria-label="Kind of substitution" value={subKind} onChange={(e) => setSubKind(e.target.value)} className={sel}>{SUB_KINDS.map(([v, l]) => <option key={v} value={v} disabled={v === 'Impact' && state.isTest}>{l}</option>)}</select>
           {subKind !== 'Fielder' && (
-            <select aria-label="Player going out" value={outId} onChange={(e) => setOutId(e.target.value)} className={sel}><option value="">Going out…</option>{xi.map((p) => <option key={p.playerId} value={p.playerId}>{p.displayName}</option>)}</select>
+            <select aria-label="Player going out" value={outId} onChange={(e) => setOutId(e.target.value)} className={sel}><option value="">Going out…</option>{xi.map((p) => <option key={p.playerId} value={p.playerId}>{p.displayName}{role(p.playerId)}</option>)}</select>
           )}
           <select aria-label="Player coming in" value={inId} onChange={(e) => setInId(e.target.value)} className={sel}>
             <option value="">Coming in…</option>
@@ -100,7 +101,7 @@ export function DecisionControl({ state, apply }: { state: MatchState; apply: (s
           <Button size="sm" variant="primary" disabled={busy || !live || !inId || (subKind !== 'Fielder' && !outId)}
             onClick={() => void run(() => api.post<MatchState>(`${base}/substitutions`, { teamId: sTeam, kind: subKind, outPlayerId: subKind === 'Fielder' ? null : outId, inPlayerId: inId, showOnAir: true }), 'Substitution made').then(() => { setOutId(''); setInId('') })}>Make substitution</Button>
         </div>
-        <p className="text-xs text-slate-500">{subKind === 'Impact' ? `Impact player: one per team, until the end of over 14. ${impactLeft === undefined ? '' : `${impactLeft} left for this team.`}` : subKind === 'Concussion' ? 'A like-for-like replacement after a head injury, at any time.' : 'A substitute fielder takes no part in the batting or bowling.'} A batter at the crease or the bowler bowling cannot be taken off.</p>
+        <p className="text-xs text-slate-500">{subKind === 'Impact' ? `Impact player: one per team, until the end of over 14. ${impactLeft === undefined ? '' : `${impactLeft} left for this team.`}` : subKind === 'Concussion' ? 'A like-for-like replacement after a head injury, at any time.' : 'A substitute fielder takes no part in the batting or bowling.'} It can be done in the middle of an over: a batter at the crease is replaced where he stands (his runs stay on the scorecard), and a bowler who goes off is replaced by the newcomer for the rest of the over.</p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="success" disabled={!lastSub} loading={impactAir.busy === 'show'} onClick={() => void impactAir.show({})} aria-label="Show Impact player">Show last substitution</Button>
           <Button size="sm" variant="danger" disabled={!impactAir.onAir} loading={impactAir.busy === 'hide'} onClick={() => void impactAir.hide()} aria-label="Hide Impact player">Hide</Button>

@@ -260,7 +260,7 @@ export default function AppShell() {
           <p className="text-sm text-slate-500">Cricket Stream <span className="text-slate-300">/</span> <span className="font-medium text-slate-700">{section}</span></p>
           {searchPill}
         </div>
-        <div key={location.pathname} className="fx-fade mx-auto max-w-[1400px] px-3 pb-10 pt-4 sm:px-6 lg:px-10 lg:pt-8">
+        <div key={location.pathname} className="fx-page mx-auto max-w-[1400px] px-3 pb-10 pt-4 sm:px-6 lg:px-10 lg:pt-8">
           <Outlet />
         </div>
       </main>

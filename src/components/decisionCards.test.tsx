@@ -7,7 +7,6 @@ import { ImpactPlayerCard, ReviewCard, reviewVerdict } from './overlay/DecisionC
 import { LineupPanel } from './overlay/LineupPanel'
 import { PlayerIntroCard } from './overlay/PlayerIntroCard'
 import { PlayerIntroControl } from './PlayerIntroControl'
-import { cardWidth, cardWidthBoth, showsTraits } from './overlay/lineup'
 import { DecisionControl } from './DecisionControl'
 import { legacyCounts, seriesPlan, seriesSummary } from '../lib/series'
 import type { DecisionReview, GraphicKey, MatchState, Substitution } from '../lib/types'
@@ -80,31 +79,16 @@ describe('impact player card', () => {
   })
 })
 
-describe('strengths and weaknesses on the player introduction', () => {
-  const stateWith = (traits: boolean) => {
+describe('the playing XI roll-out', () => {
+  it('shows only the photo and name, even for a player who has strengths and weaknesses set (those are for the Player spotlight)', () => {
     const s = on('TeamLineup', lineupState())
-    const teamId = s.lineups.home.team.id
-    s.graphics.TeamLineup = { isVisible: true, payload: { teamId } }
-    if (traits) s.lineups.home.players[0] = { ...s.lineups.home.players[0]!, strengths: ['Chasing targets', 'Drives'], weaknesses: ['Outswing outside off'] }
-    return s
-  }
-  it('adds a strip with the first strength and weakness under the card of a player who has them', () => {
-    render(<LineupPanel state={stateWith(true)} />)
-    const strips = screen.getAllByTestId('lineup-traits')
-    expect(strips).toHaveLength(11)                                        // every card makes room, so the cards stay level
-    expect(strips[0]).toHaveTextContent('Chasing targets')
-    expect(strips[0]).toHaveTextContent('Outswing outside off')
-    expect(strips[0]).not.toHaveTextContent('Drives')
-    expect(strips[1]!.textContent).toBe('')
-  })
-  it('changes nothing when nobody has any, and the cards get smaller to leave room', () => {
-    render(<LineupPanel state={stateWith(false)} />)
+    s.graphics.TeamLineup = { isVisible: true, payload: { teamId: s.lineups.home.team.id } }
+    s.lineups.home.players[0] = { ...s.lineups.home.players[0]!, strengths: ['Chasing targets', 'Drives'], weaknesses: ['Outswing outside off'] }
+    render(<LineupPanel state={s} />)
+    expect(screen.getAllByTestId('lineup-card')).toHaveLength(11)
     expect(screen.queryByTestId('lineup-traits')).toBeNull()
-    expect(showsTraits([stateWith(false).lineups.home])).toBe(false)
-    expect(showsTraits([stateWith(true).lineups.home])).toBe(true)
-    expect(cardWidth(3, true)).toBeLessThan(cardWidth(3, false))
-    expect(cardWidthBoth(3, true)).toBeLessThan(cardWidthBoth(3, false))
-    for (const rows of [2, 3, 4]) expect(rows * Math.round(cardWidth(rows, true) * 1.8) + (rows - 1) * 22).toBeLessThanOrEqual(900)   // still fits the picture
+    expect(screen.queryByText('Chasing targets')).toBeNull()
+    expect(screen.queryByText('Outswing outside off')).toBeNull()
   })
 })
 

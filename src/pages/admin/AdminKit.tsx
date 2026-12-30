@@ -1,5 +1,5 @@
 ﻿import type { ReactNode } from 'react'
-import { Button, Card, ConfirmDialog, EmptyState, ErrorState, Modal, Spinner } from '../../components/ui'
+import { Button, Card, ConfirmDialog, EmptyState, ErrorState, InlineError, Modal, SkeletonList } from '../../components/ui'
 import type { DeleteFlow } from './adminHooks'
 
 /** Card around a table with the three standard states: loading, error (retry), empty. */
@@ -10,7 +10,7 @@ export function ListCard({ loading, error, onRetry, isEmpty, emptyTitle, emptyHi
 }) {
   return (
     <Card>
-      {loading ? <Spinner page />
+      {loading ? <SkeletonList rows={6} />
         : error ? <ErrorState message={error} onRetry={onRetry} />
           : isEmpty ? <EmptyState title={emptyTitle} hint={emptyHint} action={emptyAction} />
             : children}
@@ -28,7 +28,7 @@ export function EntityModal({ title, onClose, onSave, saving, error, size = 'md'
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={saving} onClick={onSave}>{saveLabel}</Button></>}>
       <form onSubmit={(e) => { e.preventDefault(); onSave() }} className="flex flex-col gap-4" noValidate>
         {children}
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error && <InlineError>{error}</InlineError>}
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Modal>

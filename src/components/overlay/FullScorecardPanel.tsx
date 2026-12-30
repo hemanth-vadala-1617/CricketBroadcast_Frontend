@@ -1,4 +1,5 @@
 ﻿import type { InningsScorecard, MatchState } from '../../lib/types'
+import { delay } from './StatsCards'
 
 const cell = { padding: '2px 8px', whiteSpace: 'nowrap' } as const
 const num = { ...cell, textAlign: 'right' } as const
@@ -12,8 +13,8 @@ function Column({ card, accent }: { card: InningsScorecard; accent: string }) {
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <tbody>
-          {card.batting.map((b) => (
-            <tr key={b.playerId} style={{ opacity: b.status === 'out' ? 0.85 : 1 }}>
+          {card.batting.map((b, i) => (
+            <tr key={b.playerId} className="ov-in" style={{ opacity: b.status === 'out' ? 0.85 : 1, ...delay(300 + i * 70) }}>
               <td style={{ ...cell, maxWidth: 330, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 <span style={{ fontWeight: 700 }}>{b.name}</span>
                 <span style={{ opacity: 0.65, marginLeft: 8, fontSize: 17 }}>{b.status === 'out' ? b.dismissalText : b.status}</span>
@@ -39,8 +40,8 @@ function Column({ card, accent }: { card: InningsScorecard; accent: string }) {
           </tr>
         </thead>
         <tbody>
-          {card.bowling.map((b) => (
-            <tr key={b.playerId}>
+          {card.bowling.map((b, i) => (
+            <tr key={b.playerId} className="ov-in" style={delay(900 + i * 70)}>
               <td style={{ ...cell, fontWeight: 700 }}>{b.name}</td>
               <td style={num}>{b.overs}</td><td style={num}>{b.maidens}</td><td style={num}>{b.runs}</td>
               <td style={{ ...num, fontWeight: 700 }}>{b.wickets}</td><td style={num}>{b.economy.toFixed(2)}</td>

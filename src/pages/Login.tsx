@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BRANDING } from '../lib/branding'
 import { useAuthStore } from '../store/useAuthStore'
-import { Button, Field, Input } from '../components/ui'
+import { Button, Field, InlineError, Input } from '../components/ui'
 import ThemeToggle from '../components/ThemeToggle'
 
 export default function Login() {
@@ -42,7 +42,7 @@ export default function Login() {
         <div className="flex flex-col gap-4">
           <Field label="Email">{(id) => <Input id={id} type="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
           <Field label="Password">{(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {error && <InlineError>{error}</InlineError>}
           <Button type="submit" size="lg" loading={busy}>Sign in</Button>
         </div>
       </form>

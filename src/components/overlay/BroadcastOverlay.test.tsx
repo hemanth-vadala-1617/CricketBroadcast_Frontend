@@ -171,8 +171,10 @@ describe('BroadcastOverlay - states without live play', () => {
   it('keeps the canvas transparent unless a background is requested (then the built-in stadium picture)', () => {
     const { rerender } = render(<BroadcastOverlay state={referenceState()} />)
     expect(screen.getByTestId('overlay-canvas')).toHaveStyle({ background: 'transparent' })
+    expect(screen.queryByTestId('overlay-bg')).toBeNull()
     rerender(<BroadcastOverlay state={referenceState()} showBackground />)
-    expect(screen.getByTestId('overlay-canvas').style.background).toContain('/branding/stadium-background.jpg')
+    expect(screen.getByTestId('overlay-canvas')).toHaveStyle({ background: 'transparent' })       // the picture is its own layer, so a card can blur it
+    expect(screen.getByTestId('overlay-bg').style.background).toContain('/branding/stadium-background.jpg')
   })
 })
 

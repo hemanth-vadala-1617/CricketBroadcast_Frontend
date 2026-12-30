@@ -1,7 +1,7 @@
 import type { InningsScorecard, Matchup, MatchState } from '../../lib/types'
 import { assetUrl, contrastText } from '../../lib/utils'
 import { buildSummary, initials } from '../../lib/matchSummary'
-import { header, panel, pickInnings, shadow } from './StatsCards'
+import { delay, header, panel, pickInnings, shadow } from './StatsCards'
 
 const BALL_FACE: Record<string, [string, string]> = { Four: ['#2fb85a', '#fff'], Six: ['#a855f7', '#fff'], Wicket: ['#e11d2e', '#fff'], Dot: ['#3a4558', '#cbd5e1'], Runs: ['#ffffff', '#0a0f1a'] }
 const face = (kind: string): [string, string] => BALL_FACE[kind] ?? (['Wide', 'NoBall'].includes(kind) ? ['#f59e0b', '#1a1200'] : ['#e2e8f0', '#0a0f1a'])
@@ -62,28 +62,28 @@ export function HeadToHeadCard({ state }: { state: MatchState }) {
   return (
     <div data-testid="head-to-head" style={{ position: 'absolute', left: '50%', top: 262, transform: 'translateX(-50%)', width: 1300, color: '#fff', filter: shadow }}>
       <div style={panel(state)}>
-        <div className="font-display" style={{ ...header(state), display: 'flex', justifyContent: 'space-between' }}><span>HEAD TO HEAD · THIS MATCH</span><span style={{ fontWeight: 500 }}>{inn.overs} OV</span></div>
+        <div className="font-display ov-slide-down" style={{ ...header(state), display: 'flex', justifyContent: 'space-between' }}><span>HEAD TO HEAD · THIS MATCH</span><span style={{ fontWeight: 500 }}>{inn.overs} OV</span></div>
         <div style={{ display: 'flex', alignItems: 'center', padding: '16px 36px 4px' }}>
-          <div style={{ width: 330, textAlign: 'center' }}>
+          <div className="ov-popin" style={{ width: 330, textAlign: 'center', ...delay(150) }}>
             <Avatar name={batter.name} photoUrl={batter.photoUrl} color={batColor} size={130} />
             <div className="font-display" data-testid="h2h-batter" style={{ fontSize: 40, fontWeight: 700, marginTop: 8, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{batter.shortName || batter.name}</div>
             <div style={{ fontSize: 20, letterSpacing: 5, color: '#9fe3c4', fontWeight: 700 }}>BATTING · {inn.battingTeam.shortName}</div>
           </div>
-          <div style={{ flex: 1, textAlign: 'center' }}>
+          <div className="ov-in" style={{ flex: 1, textAlign: 'center', ...delay(300) }}>
             <div className="font-display" style={{ fontSize: 100, fontWeight: 700, color: state.theme.accentColor, lineHeight: 1 }}><span data-testid="h2h-runs">{m.runs}</span><span style={{ fontSize: 46, color: '#fff' }}> (<span data-testid="h2h-balls">{m.balls}</span>)</span></div>
             <div style={label}>RUNS OFF BALLS</div>
-            <div style={{ margin: '10px 40px 0', height: 22, borderRadius: 13, overflow: 'hidden', display: 'flex' }}><div data-testid="h2h-bar" style={{ width: `${share}%`, background: '#2fb85a' }} /><div style={{ flex: 1, background: '#a24cc9' }} /></div>
+            <div style={{ margin: '10px 40px 0', height: 22, borderRadius: 13, overflow: 'hidden', display: 'flex' }}><div data-testid="h2h-bar" className="ov-fill" style={{ width: `${share}%`, background: '#2fb85a', ...delay(700) }} /><div style={{ flex: 1, background: '#a24cc9' }} /></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', margin: '6px 40px 0', fontSize: 18, letterSpacing: 3, fontWeight: 700 }}><span style={{ color: '#9fe3c4' }}>BATTER {share}%</span><span style={{ color: '#d9a6ee' }}>BOWLER {100 - share}%</span></div>
           </div>
-          <div style={{ width: 330, textAlign: 'center' }}>
+          <div className="ov-popin" style={{ width: 330, textAlign: 'center', ...delay(250) }}>
             <Avatar name={bowler.name} photoUrl={bowler.photoUrl} color={bowlColor} size={130} />
             <div className="font-display" data-testid="h2h-bowler" style={{ fontSize: 40, fontWeight: 700, marginTop: 8, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bowler.shortName || bowler.name}</div>
             <div style={{ fontSize: 20, letterSpacing: 5, color: '#d9a6ee', fontWeight: 700 }}>BOWLING · {inn.bowlingTeam.shortName}</div>
           </div>
         </div>
         <div style={{ display: 'flex', margin: '8px 36px 0', borderTop: '2px solid rgba(255,255,255,.2)' }}>
-          {stats.map(([l, v]) => (
-            <div key={l} data-testid="h2h-stat" style={{ flex: 1, textAlign: 'center', padding: '8px 0' }}>
+          {stats.map(([l, v], i) => (
+            <div key={l} data-testid="h2h-stat" className="ov-in" style={{ flex: 1, textAlign: 'center', padding: '8px 0', ...delay(900 + i * 110) }}>
               <div className="font-display" style={{ fontSize: 48, fontWeight: 700 }}>{v}</div>
               <div style={{ ...label, fontSize: 18, letterSpacing: 4 }}>{l}</div>
             </div>
@@ -92,7 +92,7 @@ export function HeadToHeadCard({ state }: { state: MatchState }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '2px 36px 18px', minHeight: 56 }}>
           <span style={{ ...label, marginRight: 8 }}>BALL BY BALL</span>
           {m.chips.length === 0 && <span style={{ fontSize: 22, color: '#cbd5e1' }}>Not met yet</span>}
-          {m.chips.map((c, i) => { const [bg, fg] = face(c.kind); return <span key={i} data-testid="h2h-chip" style={{ width: 50, height: 50, borderRadius: '50%', background: bg, color: fg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 700 }} className="font-display">{c.label === '0' ? '•' : c.label}</span> })}
+          {m.chips.map((c, i) => { const [bg, fg] = face(c.kind); return <span key={i} data-testid="h2h-chip" style={{ ...delay(1400 + i * 70), width: 50, height: 50, borderRadius: '50%', background: bg, color: fg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 700 }} className="font-display ov-popin">{c.label === '0' ? '•' : c.label}</span> })}
         </div>
       </div>
     </div>
@@ -153,8 +153,8 @@ export function WinWormCard({ state }: { state: MatchState }) {
               {xTicks.map((o) => (<text key={o} x={x(o)} y={H - 6} textAnchor="middle" fill="#cbd5e1" fontSize="24">{o}</text>))}
               {lines.map(({ s, pts }, i) => (
                 <g key={s.inningsNumber}>
-                  <polyline data-testid="worm-line" fill="none" stroke={colours[i]} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" points={pts.map((p) => `${x(p.over)},${y(p.c)}`).join(' ')} />
-                  {pts.filter((p) => p.w > 0).map((p) => (<circle key={p.over} data-testid="worm-wicket" cx={x(p.over)} cy={y(p.c)} r="12" fill="#e11d2e" stroke="#fff" strokeWidth="4" />))}
+                  <polyline data-testid="worm-line" className="ov-draw" pathLength={1} style={delay(300 + i * 500)} fill="none" stroke={colours[i]} strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" points={pts.map((p) => `${x(p.over)},${y(p.c)}`).join(' ')} />
+                  {pts.filter((p) => p.w > 0).map((p) => (<circle key={p.over} data-testid="worm-wicket" className="ov-popin" style={{ ...delay(1500 + p.over * 20), transformBox: 'fill-box', transformOrigin: 'center' }} cx={x(p.over)} cy={y(p.c)} r="12" fill="#e11d2e" stroke="#fff" strokeWidth="4" />))}
                 </g>
               ))}
             </svg>
@@ -173,7 +173,7 @@ export function WinWormCard({ state }: { state: MatchState }) {
                   <div style={{ ...label, marginTop: 26 }}>{left.name}'S CHANCE, OVER BY OVER</div>
                   <svg viewBox="0 0 400 170" width="400" height="170" role="img" aria-label="Win probability by over">
                     <line x1="0" x2="400" y1="85" y2="85" stroke="rgba(255,255,255,.35)" strokeDasharray="8 8" />
-                    <polyline data-testid="win-history" fill="none" stroke={left.color} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" points={history.map((p, i) => `${px(i)},${py(p)}`).join(' ')} />
+                    <polyline data-testid="win-history" className="ov-draw" pathLength={1} style={delay(300)} fill="none" stroke={left.color} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" points={history.map((p, i) => `${px(i)},${py(p)}`).join(' ')} />
                     <circle cx={px(history.length - 1)} cy={py(history[history.length - 1])} r="9" fill={left.color} stroke="#fff" strokeWidth="3" />
                   </svg>
                 </>
@@ -228,7 +228,7 @@ export function ScorecardFowCard({ state }: { state: MatchState }) {
           <div style={{ flex: 1, borderLeft: '2px solid rgba(255,255,255,.18)', padding: '14px 30px 6px 24px' }}>
             <div style={{ display: 'flex', ...label, fontSize: 18, letterSpacing: 3, padding: '4px 0 6px', borderBottom: '2px solid rgba(255,255,255,.25)' }}><span style={{ flex: 1 }}>BOWLER</span><span style={{ width: 76, textAlign: 'right' }}>O</span><span style={{ width: 60, textAlign: 'right' }}>M</span><span style={{ width: 70, textAlign: 'right' }}>R</span><span style={{ width: 60, textAlign: 'right' }}>W</span><span style={{ width: 84, textAlign: 'right' }}>ECO</span></div>
             {bowl.map((o) => (
-              <div key={o.playerId} data-testid="sc-bowl" className="font-display" style={{ display: 'flex', alignItems: 'center', height: rowH, borderBottom: '1px solid rgba(255,255,255,.12)', fontSize: fs, fontWeight: 600 }}>
+              <div key={o.playerId} data-testid="sc-bowl" className="font-display ov-in" style={{ ...delay(500),  display: 'flex', alignItems: 'center', height: rowH, borderBottom: '1px solid rgba(255,255,255,.12)', fontSize: fs, fontWeight: 600 }}>
                 <span style={{ flex: 1, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{o.name}</span><span style={{ width: 76, textAlign: 'right' }}>{o.overs}</span><span style={{ width: 60, textAlign: 'right' }}>{o.maidens}</span><span style={{ width: 70, textAlign: 'right' }}>{o.runs}</span><span style={{ width: 60, textAlign: 'right', color: accent, fontWeight: 700 }}>{o.wickets}</span><span style={{ width: 84, textAlign: 'right', color: '#cbd5e1' }}>{o.economy.toFixed(2)}</span>
               </div>
             ))}
@@ -278,7 +278,7 @@ export function MatchSummaryCard({ state }: { state: MatchState }) {
         </div>
         <div style={{ display: 'flex', gap: 30, padding: '22px 40px 8px' }}>
           {sum.teams.map(({ team, text, overs }) => (
-            <div key={team.id} data-testid="summary-team" className="font-display" style={{ flex: 1, minWidth: 0, borderRadius: 14, background: colorOf(team), color: contrastText(colorOf(team)), padding: '18px 30px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <div key={team.id} data-testid="summary-team" className="font-display ov-popin" style={{ ...delay(150), flex: 1, minWidth: 0, borderRadius: 14, background: colorOf(team), color: contrastText(colorOf(team)), padding: '18px 30px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <span style={{ fontSize: 48, fontWeight: 700 }}>{team.name.toUpperCase()}</span>
               <span><span style={{ fontSize: 80, fontWeight: 700 }}>{text}</span>{overs && <span style={{ fontSize: 34, marginLeft: 12 }}>{overs}</span>}</span>
             </div>
@@ -296,7 +296,7 @@ export function MatchSummaryCard({ state }: { state: MatchState }) {
           )}
           <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18 }}>
             {sum.tiles.map((t, i) => (
-              <div key={i} data-testid="summary-tile" style={{ borderRadius: 14, background: 'rgba(255,255,255,.08)', padding: '14px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div key={i} data-testid="summary-tile" className="ov-in" style={{ ...delay(400 + i * 150), borderRadius: 14, background: 'rgba(255,255,255,.08)', padding: '14px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div style={label}>{t.kind === 'bat' ? 'TOP SCORER' : 'BEST BOWLER'} · {t.team.shortName}</div>
                 <div className="font-display" style={{ fontSize: 48, fontWeight: 700, marginTop: 6, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</div>
                 <div className="font-display" style={{ fontSize: 40, fontWeight: 600, color: accent }}>{t.figures}</div>

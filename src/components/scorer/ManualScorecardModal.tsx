@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus, RotateCcw } from 'lucide-react'
 import type { MatchState } from '../../lib/types'
-import { Button, Checkbox, Field, Input, Modal, NumberInput, Select } from '../ui'
+import { Button, Checkbox, Field, InlineError, Input, Modal, NumberInput, Select } from '../ui'
 import { draftFrom, draftProblems, followTotals, toRequest, type BatRow, type BowlRow, type Draft, type ManualScorecardRequest, type Pinned } from '../../pages/scorer/manualScorecard'
 
 const num = 'w-16 px-2 py-1 text-right font-mono'
@@ -150,7 +150,7 @@ export function ManualScorecardModal({ state, busy, onClose, onSave, onReset }: 
         <Field label="Reason (optional)" hint="Kept in the audit log.">{(id) => <Input id={id} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Joined the stream late" />}</Field>
         <Checkbox label="Keep the team total in step with the batters and bowlers" checked={!pinned.runs && !pinned.wickets && !pinned.overs}
           onChange={(e) => { const p = { runs: !e.target.checked, wickets: !e.target.checked, overs: !e.target.checked }; setPinned(p); setDraft(followTotals(original, draft, p, bpo)) }} />
-        {problems.length > 0 && <ul role="alert" className="list-disc pl-5 text-sm font-medium text-red-700">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+        {problems.length > 0 && <InlineError><ul className="list-disc pl-4">{problems.map((p) => <li key={p}>{p}</li>)}</ul></InlineError>}
       </div>
     </Modal>
   )
