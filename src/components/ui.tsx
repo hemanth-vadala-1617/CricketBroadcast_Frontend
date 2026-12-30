@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ChangeEvent, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { BRANDING } from '../lib/branding'
 import { createPortal } from 'react-dom'
-import { CircleAlert, CircleCheck, Info, Loader2, MoreVertical, Search, Upload, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info, Loader2, MoreVertical, Search, TriangleAlert, Upload, X } from 'lucide-react'
 import { cn, assetUrl, caretAfterDigits, contrastText, formatIndianNumber, initials, parseWholeNumber } from '../lib/utils'
 import { api, errorMessage } from '../lib/api'
 import { CROP_PRESETS, type CropPresetName } from '../lib/cropImage'
@@ -412,12 +412,14 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
 }
 
 const TOAST_LOOK = {
-  error: { Icon: CircleAlert, title: "Couldn't do that", accent: 'bg-red-500', icon: 'bg-red-50 text-red-600', bar: 'bg-red-500' },
-  success: { Icon: CircleCheck, title: 'Done', accent: 'bg-emerald-500', icon: 'bg-emerald-50 text-emerald-600', bar: 'bg-emerald-500' },
-  info: { Icon: Info, title: 'Heads up', accent: 'bg-blue-500', icon: 'bg-blue-50 text-blue-600', bar: 'bg-blue-500' },
+  error: { Icon: CircleAlert, title: "Couldn't do that", icon: 'bg-red-100 text-red-700', bar: 'bg-red-600', action: 'bg-red-100 text-red-800 hover:bg-red-200' },
+  success: { Icon: CircleCheck, title: 'Done', icon: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-600', action: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' },
+  info: { Icon: Info, title: 'Heads up', icon: 'bg-blue-100 text-blue-700', bar: 'bg-blue-600', action: 'bg-blue-100 text-blue-800 hover:bg-blue-200' },
+  warning: { Icon: TriangleAlert, title: 'Careful', icon: 'bg-amber-100 text-amber-800', bar: 'bg-amber-600', action: 'bg-amber-100 text-amber-900 hover:bg-amber-200' },
 } as const
 
-/** One notification: a tinted icon, a short title, the message, and a thin bar that runs down as it times out. Hovering (or tabbing into) it pauses the timer. */
+/** One notification: a round icon, a bold title, the message, an optional one-tap action, and a bar along the bottom that runs down as it times out.
+ *  Hovering (or tabbing into) it pauses the timer; Esc while it has focus closes it. A message that came again shows its count. */
 function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
   const look = TOAST_LOOK[item.tone]
   const total = TOAST_MS[item.tone]
@@ -432,18 +434,25 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
   return (
     <div role={item.tone === 'error' ? 'alert' : 'status'} data-tone={item.tone}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-      className="ui-toast fx-slide-left pointer-events-auto relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5">
-      <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', look.accent)} />
-      <div className="flex items-start gap-3 py-3 pl-5 pr-3">
-        <span aria-hidden className={cn('mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', look.icon)}><look.Icon className="size-5" /></span>
+      onKeyDown={(e) => { if (e.key === 'Escape') onDismiss() }}
+      className="ui-toast fx-slide-left pointer-events-auto relative overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_rgba(15,23,42,.18),0_1px_3px_rgba(15,23,42,.12)]">
+      <div className="flex items-start gap-3 px-3.5 pb-3 pt-3.5">
+        <span aria-hidden className={cn('grid size-9 shrink-0 place-items-center rounded-full', look.icon)}><look.Icon className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-slate-900">{item.title ?? look.title}</p>
+          <p className="flex items-center gap-2 text-[15px] font-bold text-slate-900">
+            <span className="min-w-0 break-words">{item.title ?? look.title}</span>
+            {item.count > 1 && <span aria-label={`${item.count} times`} className="shrink-0 rounded-full bg-slate-200 px-1.5 text-xs font-bold text-slate-700">×{item.count}</span>}
+          </p>
           <p className="mt-0.5 break-words text-sm leading-snug text-slate-600">{item.message}</p>
         </div>
-        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="-mr-1 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"><X className="size-4" /></button>
+        {item.action && (
+          <button type="button" onClick={() => { item.action!.onClick(); onDismiss() }}
+            className={cn('shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-bold transition', look.action)}>{item.action.label}</button>
+        )}
+        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="-mr-1 shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"><X className="size-4" /></button>
       </div>
-      <span aria-hidden className="ui-toast-bar block h-0.5 origin-left" style={{ animation: `fx-toast-bar ${total}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }}>
-        <span className={cn('block h-full w-full opacity-70', look.bar)} />
+      <span aria-hidden className="ui-toast-bar block h-1 origin-left bg-slate-200" style={{ animation: `fx-toast-bar ${total}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }}>
+        <span className={cn('block h-full w-full', look.bar)} />
       </span>
     </div>
   )
@@ -453,7 +462,7 @@ export function Toaster() {
   const items = useToast((s) => s.items)
   const dismiss = useToast((s) => s.dismiss)
   return (
-    <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[24rem] max-w-[calc(100vw-2rem)] flex-col gap-3">
+    <div aria-live="polite" className="pointer-events-none fixed right-4 top-16 z-[60] flex w-[24rem] max-w-[calc(100vw-2rem)] flex-col-reverse gap-3">
       {items.map((t) => <ToastCard key={t.id} item={t} onDismiss={() => dismiss(t.id)} />)}
     </div>
   )
