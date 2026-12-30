@@ -130,6 +130,7 @@ export default function MatchHub() {
             <li>Place your video underneath. The overlay background is transparent.</li>
           </ol>
           <a href={overlayUrl(m.id)} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-semibold text-brand hover:underline">Open the overlay in a new tab</a>
+          <div className="mt-3"><LinkButton to={`/admin/matches/${m.id}/stream-kit`}>Open the stream kit</LinkButton></div>
         </Step>
       </div>
     </>

@@ -18,6 +18,9 @@ import { ChannelBrandingControl } from '../../components/ChannelBrandingControl'
 import { CareerMilestoneControl } from '../../components/CareerMilestoneControl'
 import { ScenePanel } from './ScenePanel'
 import { QuickBar } from './QuickBar'
+import { QueuePanel } from './QueuePanel'
+import { NotesPanel } from './NotesPanel'
+import { LibraryPanel } from './LibraryPanel'
 import { graphicLabel, loadPins, loadScenes, parseHotkey, planClear, planScene, showStep, type Scene, type Step } from './scenes'
 import { AlertControl, DisclaimerControl, PitchReportControl, SubscriberControl } from '../../components/TextGraphicsControl'
 
@@ -100,8 +103,8 @@ export default function ProducerConsole() {
     run(key + isVisible, () => api.put<MatchState>(`/api/graphics/match/${matchId}/${key}`, { isVisible, payload }), `${key} ${isVisible ? 'on air' : 'hidden'}`)
 
   /** Send graphic changes one after another and show the newest state after each, with one message at the end. */
-  async function runSteps(steps: Step[], ok: string) {
-    if (steps.length === 0) { toast.success('Already on air'); return }
+  async function runSteps(steps: Step[], ok: string): Promise<boolean> {
+    if (steps.length === 0) { toast.success('Already on air'); return true }
     setBusy('scene')
     try {
       for (const s of steps) {
@@ -109,8 +112,15 @@ export default function ProducerConsole() {
         shown.current = s.isVisible ? [...shown.current.filter((k) => k !== s.key), s.key] : shown.current.filter((k) => k !== s.key)
       }
       toast.success(ok)
-    } catch (e) { toast.error(errorMessage(e)) } finally { setBusy(null) }
+      return true
+    } catch (e) { toast.error(errorMessage(e)); return false } finally { setBusy(null) }
   }
+  const showGraphic = async (key: GraphicKey) => {
+    const step = showStep(key, state.graphics)
+    if (!step) { toast.error(`${graphicLabel(key)} is not set up yet. Type it in below first.`); return false }
+    return runSteps([step], `${graphicLabel(key)} on air`)
+  }
+  const hideGraphic = async (key: GraphicKey) => { await runSteps([{ key, isVisible: false }], `${graphicLabel(key)} hidden`) }
   const playScene = (s: Scene) => {
     const { steps, skipped } = planScene(s, state.graphics)
     if (skipped.length) toast.error(`${skipped.map(graphicLabel).join(', ')} not set up yet. Type it in below, then run the scene again.`)
@@ -174,7 +184,7 @@ export default function ProducerConsole() {
   )
 
   return (
-    <div className="min-h-full bg-[#f3f5fa] p-4 sm:p-6">
+    <div className="min-h-full bg-[#eef1f8] dark:bg-transparent p-4 sm:p-6">
       <WindowKeys onKey={onKey} />
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -197,6 +207,9 @@ export default function ProducerConsole() {
           <div className="flex flex-col gap-4">
             <ScenePanel graphics={state.graphics} scenes={scenes} setScenes={setScenes} busy={busy !== null} onPlay={(s) => void playScene(s)} />
             <QuickBar graphics={state.graphics} pins={pins} setPins={setPins} onToggle={(k) => void toggleGraphic(k)} />
+            <QueuePanel show={showGraphic} hide={hideGraphic} />
+            <NotesPanel state={state} />
+            <LibraryPanel onShow={(key, payload, title) => void runSteps([{ key, isVisible: true, payload }], `${title} on air`)} />
             <Card className="p-4">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-500">Player introduction (playing XI)<Badge tone={lineupOn ? 'green' : 'gray'}>{lineupOn ? 'ON AIR' : 'off'}</Badge></h2>
               <p className="mb-3 text-xs text-slate-500">The eleven player cards roll out one by one over the picture, as before an IPL match. Set the squads in Match setup first.</p>

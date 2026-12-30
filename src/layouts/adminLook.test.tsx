@@ -51,7 +51,7 @@ describe('admin look', () => {
 
   it('shows a LIVE count on Matches', async () => {
     shell()
-    expect(await screen.findByTitle('1 live')).toHaveTextContent('1 LIVE')
+    expect(await screen.findByTitle('1 live')).toHaveTextContent('1 live')
   })
 
   it('opens the account menu from the user row, with settings, theme and sign out', async () => {

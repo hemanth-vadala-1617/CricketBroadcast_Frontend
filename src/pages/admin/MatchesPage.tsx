@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ClipboardList, CloudDownload, ExternalLink, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ClipboardList, CloudDownload, Copy, ExternalLink, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ActionMenu, Button, Field, FilterBar, Input, PageHeader, SearchBox, Select, StatusBadge, Table, TeamBadge, Td, Th, Truncate } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import type { MatchStatus, MatchSummary } from '../../lib/types'
@@ -10,6 +10,7 @@ import { toast } from '../../store/useToast'
 import { nextStep } from './nextStep'
 import { rowClick } from './rowClick'
 import MatchViewModal from './MatchViewModal'
+import { DuplicateMatchModal } from './DuplicateMatchModal'
 import FeedImportModal from './FeedImportModal'
 import { seriesPlan } from '../../lib/series'
 import { DeleteDialog, EntityModal, FormGrid, ListCard } from './AdminKit'
@@ -133,8 +134,12 @@ export default function MatchesPage() {
   // /admin/matches?new=1 (the dashboard's New match button) opens the create dialog straight away
   const [params, setParams] = useSearchParams()
   const [editing, setEditing] = useState<MatchSummary | 'new' | null>(() => (params.get('new') === '1' && isAdmin ? 'new' : null))
+  // ...and so does the top bar's New match button when this page is already open
+  const wantsNew = params.get('new') === '1' && isAdmin
+  useEffect(() => { if (wantsNew) setEditing('new') }, [wantsNew])
   const [viewing, setViewing] = useState<MatchSummary | null>(null)
   const [importing, setImporting] = useState(false)
+  const [duplicating, setDuplicating] = useState<MatchSummary | null>(null)
   const debounced = useDebounced(search)
   const tournaments = useTournaments()
   const matches = useMatches({ search: debounced, status, tournamentId })
@@ -190,6 +195,7 @@ export default function MatchesPage() {
                   { label: 'View', icon: <Eye className="size-4" aria-hidden />, onSelect: () => setViewing(m) },
                   { label: 'Open match', icon: <ExternalLink className="size-4" aria-hidden />, onSelect: () => navigate(`/admin/matches/${m.id}`) },
                   { label: 'Scorecard', icon: <ClipboardList className="size-4" aria-hidden />, onSelect: () => navigate(`/admin/matches/${m.id}/scorecard`) },
+                  { label: 'Duplicate match', icon: <Copy className="size-4" aria-hidden />, onSelect: () => setDuplicating(m), hidden: !isAdmin },
                   { label: 'Edit', icon: <Pencil className="size-4" aria-hidden />, onSelect: () => setEditing(m), hidden: !(isAdmin && m.status === 'Scheduled') },
                   { label: 'Delete', icon: <Trash2 className="size-4" aria-hidden />, onSelect: () => del.ask(m.id, m.title), danger: true, hidden: !(isAdmin && m.status === 'Scheduled') },
                 ]} />
@@ -201,6 +207,7 @@ export default function MatchesPage() {
       </ListCard>
       {viewing && <MatchViewModal key={viewing.id} match={viewing} onClose={() => setViewing(null)} />}
       {editing && <MatchModal key={editing === 'new' ? 'new' : editing.id} match={editing === 'new' ? null : editing} onClose={() => { setEditing(null); if (params.has('new')) setParams({}, { replace: true }) }} />}
+      {duplicating && <DuplicateMatchModal key={duplicating.id} match={duplicating} onClose={() => setDuplicating(null)} onDone={(made) => { setDuplicating(null); toast.success(`${made.length} match${made.length === 1 ? '' : 'es'} created`) }} />}
       <DeleteDialog flow={del} noun="match" extra="Only a match that has not started can be deleted." />
       {importing && (
         <FeedImportModal onClose={() => setImporting(false)} onImported={(r) => {

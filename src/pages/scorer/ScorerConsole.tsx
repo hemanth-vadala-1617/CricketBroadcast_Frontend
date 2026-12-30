@@ -19,6 +19,8 @@ import ThemeToggle from '../../components/ThemeToggle'
 import NextPlayerPanel from '../../components/scorer/NextPlayerPanel'
 import PowerSurgeCard from '../../components/scorer/PowerSurgeCard'
 import BreaksCard from '../../components/scorer/BreaksCard'
+import { RecentBalls } from '../../components/scorer/RecentBalls'
+import { SuggestBar } from '../../components/scorer/SuggestBar'
 import type { PadAction } from './buildRequest'
 import { PhotoPopupControl } from '../../components/PhotoPopupControl'
 import { AlertControl } from '../../components/TextGraphicsControl'
@@ -48,6 +50,8 @@ export default function ScorerConsole() {
   const [dlg, setDlg] = useState<Dlg>(null)
   const [preview, setPreview] = useState(true)
   const [editReason, setEditReason] = useState('')
+  /** The ball being fixed from the 'Last 5 balls' list; null = the last ball (the plain Edit last ball). */
+  const [fixId, setFixId] = useState<string | null>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [full, setFull] = useState(false)
   useEffect(() => {
@@ -81,12 +85,13 @@ export default function ScorerConsole() {
 
   const doScore = async (action: PadAction) => { await sc.score(action) }
   const submitWicket = async (action: Extract<PadAction, { kind: 'wicket' }>) => { if ((await sc.score(action)) === 'ok') close() }
-  const submitEdit = async (action: PadAction) => { if ((await sc.editLast(action, editReason.trim())) === 'ok') close() }
-  const submitEditWicket = async (action: Extract<PadAction, { kind: 'wicket' }>) => { if ((await sc.editLast(action, editReason.trim())) === 'ok') close() }
+  const saveEdit = (action: PadAction) => (fixId ? sc.fixBall(fixId, action, editReason.trim()) : sc.editLast(action, editReason.trim()))
+  const submitEdit = async (action: PadAction) => { if ((await saveEdit(action)) === 'ok') close() }
+  const submitEditWicket = async (action: Extract<PadAction, { kind: 'wicket' }>) => { if ((await saveEdit(action)) === 'ok') close() }
   const run = (p: Promise<unknown>, after: () => void = close) => { void p.then(after) }
 
   return (
-    <div className="min-h-full bg-[#f3f5fa]">
+    <div className="min-h-full bg-[#eef1f8] dark:bg-transparent">
       <header className="z-30 flex flex-wrap items-center gap-x-3 gap-y-2 border-b-[3px] border-b-[#f5c542] bg-white px-3 py-2 shadow-sm sm:sticky sm:top-0 sm:px-4">
         {/* on a phone the title gets the whole first line and the buttons wrap onto the next one */}
         <div className="flex min-w-0 basis-full items-center gap-2 sm:basis-0 sm:flex-1">
@@ -142,6 +147,7 @@ export default function ScorerConsole() {
           )}
 
           {inn && <ScoreStrip state={state} />}
+          {inn && <SuggestBar state={state} apply={apply} />}
 
           {inProgress ? (
             <Card className="p-4">
@@ -153,6 +159,9 @@ export default function ScorerConsole() {
             <PreInnings state={state} busy={sc.busy} matchId={matchId}
               onRecordToss={(w, d) => void sc.recordToss(w, d)} onStartMatch={() => void sc.startMatch()} onStart={(i) => void sc.startInnings(i)} onComplete={() => setDlg('complete')} />
           )}
+
+          {/* below the pad so the pad never moves while the list fills up */}
+          {inn && <RecentBalls state={state} busy={sc.busy} onUndo={openUndo} onFix={(id) => { setEditReason('Wrong result'); setFixId(id); setDlg('edit') }} />}
         </div>
 
         <aside className={cn("flex flex-col gap-4 lg:col-start-2", (needBatter || needBowler) ? "lg:row-start-2" : "lg:row-start-1")} aria-label="Scorer actions">
@@ -169,7 +178,7 @@ export default function ScorerConsole() {
             {/* type figures straight in (a whole scorecard, a batter's runs, the total...); ball-by-ball carries on from them */}
             <Button variant="primary" disabled={sc.busy || !inProgress} onClick={() => setDlg('manual')}>Edit scorecard{inn?.hasManualFigures ? ' ✎' : ''}</Button>
             <Button variant="warning" disabled={sc.busy || !a.canUndo} onClick={openUndo}>Undo ball</Button>
-            <Button variant="secondary" disabled={sc.busy || !a.canUndo || !state.lastBall} onClick={() => { setEditReason('Wrong runs'); setDlg('edit') }}>Edit last ball</Button>
+            <Button variant="secondary" disabled={sc.busy || !a.canUndo || !state.lastBall} onClick={() => { setEditReason('Wrong runs'); setFixId(null); setDlg('edit') }}>Edit last ball</Button>
             <Button variant="secondary" disabled={sc.busy || !inProgress || a.awaitingNewBatter || paused} onClick={swap}>Swap strike</Button>
             <Button variant="secondary" disabled={sc.busy || !inProgress || a.awaitingNewBatter} onClick={() => setDlg('retire')}>Retire batter</Button>
             <Button variant="secondary" disabled={sc.busy || !inProgress} onClick={() => setDlg('absent')}>Absent hurt</Button>
@@ -240,9 +249,9 @@ export default function ScorerConsole() {
       {/* ---- dialogs ---- */}
       {dlg === 'wicket' && inn && <WicketModal state={state} serverError={sc.error} busy={sc.busy} onClose={close} onSubmit={(x) => void submitWicket(x)} />}
       {dlg === 'edit' && inn && (
-        <Modal open onClose={close} title="Edit last ball" size="lg" footer={<Button variant="secondary" onClick={close}>Cancel</Button>}>
+        <Modal open onClose={close} title={fixId ? 'Fix this ball' : 'Edit last ball'} size="lg" footer={<Button variant="secondary" onClick={close}>Cancel</Button>}>
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-slate-600">Press the correct result. The last ball is replaced (the old one is kept in the audit log).</p>
+            <p className="text-sm text-slate-600">{fixId ? 'Press the correct result for this ball. The balls after it are replayed on top, so the score and figures are recalculated. If this ball becomes or stops being a wicket, the next batter changes too. The old ball is kept in the audit log.' : 'Press the correct result. The last ball is replaced (the old one is kept in the audit log).'}</p>
             <Field label="Reason" error={editReason.trim().length < 3 ? 'Give a reason (min 3 characters).' : undefined}>
               {(id) => <Input id={id} value={editReason} onChange={(e) => setEditReason(e.target.value)} />}
             </Field>

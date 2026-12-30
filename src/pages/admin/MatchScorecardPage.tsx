@@ -1,15 +1,21 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Radio, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, Radio, Share2, SlidersHorizontal } from 'lucide-react'
 import { useLiveMatch } from '../../hooks/useLiveMatch'
 import { Badge, Spinner, StatusBadge } from '../../components/ui'
 import MatchScorecard from '../../components/MatchScorecard'
 import { SCORING, useAuthStore } from '../../store/useAuthStore'
+import { api } from '../../lib/api'
+import { ShareCardModal } from './ShareCardModal'
 
 // Admin view of a match's scorecard, laid out like a live scorecard page and updated live over the socket.
 export default function MatchScorecardPage() {
   const { matchId } = useParams()
   const { state, status } = useLiveMatch(matchId)
   const canScore = useAuthStore((s) => s.hasRole(...SCORING))
+  const [sharing, setSharing] = useState(false)
+  const [channelName, setChannelName] = useState('')
+  useEffect(() => { api.get<{ channelName: string | null }>('/api/branding').then((b) => setChannelName(b.channelName ?? '')).catch(() => undefined) }, [])
 
   if (!matchId) return null
   if (!state) {
@@ -38,10 +44,12 @@ export default function MatchScorecardPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-1">
+          <button type="button" onClick={() => setSharing(true)} className={link}><Share2 className="size-4" aria-hidden />Share card</button>
           <Link to={`/admin/matches/${matchId}`} className={link}><SlidersHorizontal className="size-4" aria-hidden />Match page</Link>
         </div>
       </div>
       <MatchScorecard state={state} />
+      {sharing && <ShareCardModal state={state} channelName={channelName} onClose={() => setSharing(false)} />}
     </div>
   )
 }

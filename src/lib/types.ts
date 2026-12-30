@@ -130,6 +130,7 @@ export interface SeriesInfo { name: string; shortName: string; matchLabel: strin
 export interface Milestone { id: string; kind: 'Runs' | 'Maiden' | 'FourWickets' | 'FiveWickets'; value: number; playerId: string; name: string; photoUrl: string | null; detail: string }
 // Penalty runs awarded without a ball. The id is new for every award, so the overlay can tell a new one from one already shown.
 export interface LastPenalty { id: string; runs: number }
+export interface RecentBall { ballId: string; label: string; kind: BallKind; batter: string; bowler: string; over: string }
 export interface BallChip { label: string; kind: BallKind }
 export interface OverTimeline { overNumber: number; bowlerName: string; runs: number; wickets: number; legalBalls: number; isCompleted: boolean; balls: BallChip[] }
 export interface SessionFigures { session: number; runs: number; wickets: number; legalBalls: number; overs: string; runRate: number; isCurrent: boolean; started: boolean }
@@ -200,7 +201,7 @@ export interface MatchState {
   series?: SeriesInfo | null
   break?: MatchBreak | null
   innings: InningsState | null; previousInnings: InningsSummary[]; scorecard: InningsScorecard[]
-  lastBall: LastBall | null; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; overComparison?: InningsOvers[]; winEstimate?: WinEstimate; testClock: TestClock | null; winProbability: WinProbability
+  lastBall: LastBall | null; recentBalls?: RecentBall[]; lastPenalty?: LastPenalty | null; timeline: OverTimeline[]; overComparison?: InningsOvers[]; winEstimate?: WinEstimate; testClock: TestClock | null; winProbability: WinProbability
   lineups: Lineups
   reviews?: ReviewsState; substitutions?: SubstitutionsState
   graphics: Record<GraphicKey, GraphicVisibility>; actions: MatchActions

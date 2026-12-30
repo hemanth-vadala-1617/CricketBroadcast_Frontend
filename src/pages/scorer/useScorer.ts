@@ -47,6 +47,9 @@ export function useScorer(matchId: string, apply: (s: MatchState) => void) {
     score: (a: PadAction) => withKey(JSON.stringify(a), (id) => api.post<MatchState>(`${sc}/ball`, buildBall(a, id))),
     editLast: (a: PadAction, reason: string) =>
       withKey(`edit:${reason}:${JSON.stringify(a)}`, (id) => api.put<MatchState>(`${rv}/last-ball`, { reason, ball: buildBall(a, id) })),
+    /** Corrects any of the last balls; the server replays the balls after it. */
+    fixBall: (ballId: string, a: PadAction, reason: string) =>
+      withKey(`fix:${ballId}:${reason}:${JSON.stringify(a)}`, (id) => api.put<MatchState>(`${rv}/ball/${ballId}`, { reason, ball: buildBall(a, id) })),
     undo: (reason: string) => run(() => api.post<MatchState>(`${rv}/undo`, { reason })),
     startBreak: (kind: string, minutes: number | null) => run(() => api.post<MatchState>(`${m}/break`, { kind, minutes })),
     powerSurge: (start: boolean) => run(() => api.post<MatchState>(`${sc}/power-surge`, { start })),

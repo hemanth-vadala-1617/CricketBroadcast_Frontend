@@ -7,6 +7,7 @@
   --color-brand: #14295f;
   --color-brand-dark: #0c1838;
   --color-gold: #f5c542;
+  --color-slate-900: #0c1838;   /* headings and dark pills are the same navy as the sidebar */
 }
 
 html, body, #root { height: 100%; }
@@ -23,6 +24,7 @@ body { -webkit-text-size-adjust: 100%; }
 html.dark { color-scheme: dark; }
 .dark body { background: #0b1220; color: #e2e8f0; }
 
+.dark .text-brand, .dark .hover\:text-brand:hover { color: #b4c4f2; }   /* navy links are unreadable on the dark surfaces */
 /* surfaces */
 .dark .bg-white { background-color: #131c30; }
 .dark .bg-slate-50 { background-color: #182238; }
@@ -76,10 +78,10 @@ html.dark { color-scheme: dark; }
    big rounded frame, pill buttons with a near-black primary, soft hairline borders, large rounded cards. The scorer / producer consoles,
    the public pages and the overlay keep their own look. The shared components carry ui-* marker classes for these rules; these rules are
    not in a Tailwind layer, so they win over the utilities, and each has a dark counterpart (html.dark.admin-look). */
-html.admin-look body { background: #f3f5fa; }
+html.admin-look body { background: #eef1f8; }
 html.dark.admin-look body { background: #0b1226; }
 /* the big rounded frame the pages sit in (layouts/AppShell.tsx) */
-.admin-look .admin-frame { border-color: #e1e6f0; background-color: #f3f5fa; }
+.admin-look .admin-frame { border-color: #e1e6f0; background-color: #eef1f8; }
 html.dark.admin-look .admin-frame { background-color: #0b1226; border-color: #1a2440; }
 
 /* boxes drawn by hand on the admin pages (player rows, folder headers, step cards...) follow along: rounder, softer lines */
@@ -296,8 +298,9 @@ html.overlay-mode, html.overlay-mode body, html.overlay-mode #root { background:
 .thin-scroll::-webkit-scrollbar-button { display: none; height: 0; }
 html.dark .thin-scroll::-webkit-scrollbar-thumb { background: #3b475c; }
 
-/* Sidebar "Pavilion Night": navy panel, gold accents (same in light and dark mode). */
-.sidebar-navy { background: linear-gradient(180deg, #0c1838, #081028); color: #cbd5e1; }
+/* Sidebar "Ground": navy with mown stripes and the boundary in gold at its foot (layouts/cricketIcons.tsx); the same in light and dark mode. */
+.sidebar-ground { background: #0c1838; color: #cbd5e1; }
+.sidebar-stripe { fill: #13234f; }
 .thin-scroll-dark::-webkit-scrollbar-thumb { background: #3a4a78; }
 .thin-scroll-dark::-webkit-scrollbar-thumb:hover { background: #f5c542; }
 @supports not selector(::-webkit-scrollbar) { .thin-scroll-dark { scrollbar-color: #3a4a78 transparent; } }
@@ -313,10 +316,10 @@ html.dark .thin-scroll::-webkit-scrollbar-thumb { background: #3b475c; }
 html.dark *::-webkit-scrollbar-thumb { background: #3b475c; }
 
 /* ---------- Pavilion Night across the admin pages ----------
-   Navy and gold, like the sidebar: a thin gold rule under the page heading, gold-ringed badges and a navy top bar. */
+   Navy and gold, like the sidebar: a thin gold rule under the page heading, gold-ringed badges; the top bar floats over the page background. */
 .admin-look .ui-page-title::after { content: ""; display: block; width: 44px; height: 4px; margin-top: .55rem; border-radius: 9999px; background: #f5c542; }
-.admin-look .admin-topbar { background: #fff; border-bottom: 1px solid #e1e6f0; }
-html.dark.admin-look .admin-topbar { background: #0b1226; border-bottom-color: #1a2440; }
+.admin-look .admin-topbar { background: linear-gradient(#eef1f8 75%, transparent); }
+html.dark.admin-look .admin-topbar { background: linear-gradient(#0b1226 75%, transparent); }
 
 /* sign-in page */
 .login-page { background: radial-gradient(1200px 600px at 20% 0%, #1a2f6b 0%, #0c1838 55%, #081028 100%); }
@@ -332,7 +335,7 @@ html.dark.admin-look .admin-topbar { background: #0b1226; border-bottom-color: #
 /* ---------- Accessibility (WCAG 2.2 AA) ---------- */
 /* a visible keyboard focus ring everywhere (2.4.7, 2.4.13): navy on light, gold on the navy sidebar and in dark mode */
 @layer base { :focus-visible { outline: 2px solid #14295f; outline-offset: 2px; } }
-.sidebar-navy :focus-visible, html.dark :focus-visible { outline-color: #f5c542; }
+.sidebar-ground :focus-visible, html.dark :focus-visible { outline-color: #f5c542; }
 /* placeholder text must be readable too (1.4.3) */
 .ui-field::placeholder, input::placeholder, textarea::placeholder { color: #596579; opacity: 1; }
 html.dark .ui-field::placeholder, html.dark input::placeholder, html.dark textarea::placeholder { color: #94a3b8; }
